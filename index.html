@@ -856,7 +856,7 @@ function appBackRepHome() {
 
 function appOpenRepLevel(chosenIdx) {
   var maxDone = repLevelsDone.length ? Math.max.apply(null, repLevelsDone) : -1;
-  repLevelIdx = (typeof chosenIdx === 'number') ? chosenIdx : Math.min(maxDone + 1, REP_LEVELS.length - 1);
+  var nextIdx = (typeof chosenIdx === 'number') ? chosenIdx : Math.min(maxDone + 1, REP_LEVELS.length - 1);
   appHideAllRep();
   if (nextIdx === 0) {
     blitzIdx = 0;
