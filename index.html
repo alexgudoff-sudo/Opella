@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Путь эксперта по Энтерожермине — v4</title>
+<style>
+  :root {
+    --primary: #006b54;
+    --primary-dark: #003e30;
+    --primary-light: #e4f3ef;
+    --accent: #f39200;
+    --bg: #f6f7f4;
+    --text: #142621;
+    --muted: #586c66;
+    --white: #ffffff;
+    --danger: #d63b3b;
+    --success: #1b8f52;
+    --radius: 18px;
+    --shadow: 0 8px 24px rgba(0, 62, 48, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background-color: #f2f8f6;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23006b54' stroke-opacity='0.14' stroke-width='1.8'%3E%3Crect x='28' y='44' width='22' height='46' rx='8' transform='rotate(-18 39 67)'/%3E%3Cpath d='M33 34h12l2 10H31z' transform='rotate(-18 39 67)'/%3E%3Cellipse cx='126' cy='48' rx='11' ry='6' transform='rotate(25 126 48)'/%3E%3Ccircle cx='126' cy='48' r='2.5' fill='%23006b54' fill-opacity='0.14'/%3E%3Cellipse cx='88' cy='136' rx='12' ry='6.5' transform='rotate(-30 88 136)'/%3E%3Ccircle cx='88' cy='136' r='2.5' fill='%23006b54' fill-opacity='0.14'/%3E%3Ccircle cx='148' cy='125' r='3.5' stroke='%23f39200' stroke-opacity='0.24'/%3E%3Ccircle cx='42' cy='145' r='3' stroke='%23f39200' stroke-opacity='0.24'/%3E%3C/g%3E%3C/svg%3E"),
+      radial-gradient(circle at 15% 15%, rgba(0, 107, 84, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 85% 85%, rgba(243, 146, 0, 0.06) 0%, transparent 50%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  header { background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%); color: var(--white); padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 4px 16px rgba(6, 78, 68, 0.18); }
+  header h1 { font-size: 17px; font-weight: 700; }
+  .mode-switch { display: flex; gap: 4px; background: rgba(0,0,0,0.2); padding: 4px; border-radius: 24px; }
+  .mode-switch button { background: transparent; color: rgba(255,255,255,0.88); border: none; padding: 7px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 500; }
+  .mode-switch button.active { background: var(--white); color: var(--primary-dark); font-weight: 700; }
+  .demo-banner { background: #fff8eb; color: #8a5600; font-size: 12px; padding: 8px 18px; border-bottom: 1px solid #f7e1b5; text-align: center; }   .score-strip {
+    background: var(--white);
+    border-bottom: 1px solid #d7e6e1;
+    padding: 8px 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary-dark);
+  }
+  .score-pill {
+    background: var(--primary-light);
+    padding: 3px 10px;
+    border-radius: 12px;
+  }
+  .mini-progress {
+    width: 110px;
+    height: 7px;
+    background: #dfece8;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .mini-progress > div {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.3s;
+  }
+
+  main { max-width: 780px; margin: 0 auto; padding: 20px 16px; }
+  .card {
+    background: var(--white);
+    border-radius: 22px;
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 30px rgba(15, 76, 65, 0.07);
+    border: 1px solid rgba(0, 107, 84, 0.08);
+    position: relative;
+    overflow: hidden;
+  }
+  .step-badge, .score-pill {
+    background: linear-gradient(135deg, #e3f5f0 0%, #d0ede5 100%);
+    color: #005c48;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  h2 { font-size: 21px; margin-bottom: 8px; color: var(--primary-dark); }
+  h3 { font-size: 17px; margin-bottom: 8px; }
+  p { margin-bottom: 10px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .hero-banner { background: linear-gradient(135deg, #e0f5f1 0%, #f3fbf9 100%); border-radius: 15px; padding: 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 14px; border: 1px solid #bfe6de; }
+  .hero-ico { font-size: 34px; background: var(--white); width: 58px; height: 58px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .pill-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .pill-tag { background: var(--white); color: var(--primary-dark); font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; border: 1px solid #bfe6de; }
+  .btn { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: var(--white); border: none; padding: 13px 20px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 10px; }
+  .btn.secondary { background: var(--primary-light); color: var(--primary-dark); }
+  .skip-link { display: inline-block; margin-top: 12px; font-size: 12px; color: var(--muted); text-decoration: underline; cursor: pointer; background: none; border: none; }
+  .step-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .step-badge { background: var(--primary-light); color: var(--primary-dark); font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 12px; }
+  .progress { height: 8px; background: #dfece9; border-radius: 8px; overflow: hidden; margin: 8px 0 16px; }
+  .progress > div { height: 100%; background: var(--primary); transition: width 0.3s; }
+  .visual-diagram { background: #f7fcfb; border: 1.5px solid #cde8e2; border-radius: 14px; padding: 12px; margin: 10px 0 14px; text-align: center; }
+  .flip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 10px 0; }
+  .info-card { border-radius: 14px; padding: 14px; min-height: 135px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; border: 1.5px solid #bfe3dc; background: #f3fbf9; color: var(--primary-dark); }
+  .info-card .card-ico { font-size: 28px; margin-bottom: 4px; }
+  .info-card .flip-hint { font-size: 11px; color: var(--primary); background: var(--white); padding: 2px 8px; border-radius: 10px; margin-top: 6px; border: 1px solid #cce8e2; }
+  .info-card .card-back-text { display: none; font-size: 13px; line-height: 1.4; }
+  .info-card.opened { background: var(--primary-dark); color: var(--white); border-color: var(--primary-dark); }
+  .info-card.opened .card-front-wrap { display: none; }
+  .info-card.opened .card-back-text { display: block; }
+  .trust-bar-wrap { background: #f4f9f8; border: 1px solid #d5e6e2; border-radius: 12px; padding: 10px 14px; margin: 10px 0; }
+  .trust-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+  .trust-track { height: 10px; background: #dde9e6; border-radius: 10px; overflow: hidden; }
+  .trust-fill { height: 100%; background: var(--success); transition: width 0.4s; }
+  .chat-box { border: 1px solid #d5e6e2; border-radius: 14px; padding: 12px; background: #f8fbfa; max-height: 270px; overflow-y: auto; margin: 10px 0; }
+  .msg-row { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 10px; }
+  .msg-row.user { flex-direction: row-reverse; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: #d5ece7; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+  .msg-row.user .avatar { background: var(--primary); color: #fff; }
+  .bubble { background: #fff; padding: 10px 13px; border-radius: 14px; border: 1px solid #e0edea; font-size: 14px; max-width: 82%; }
+  .msg-row.user .bubble { background: var(--primary-light); color: var(--primary-dark); border-color: #bfe4dc; font-weight: 500; }
+  .option { display: block; width: 100%; text-align: left; background: var(--white); border: 2px solid #dbe8e5; padding: 12px 14px; border-radius: 12px; margin-bottom: 8px; font-size: 14px; cursor: pointer; }
+  .option:hover:not(:disabled) { border-color: var(--primary); background: #f5fbf9; }
+  .option.correct { border-color: var(--success); background: #e8f8ef; color: #124d2d; font-weight: 600; }
+  .option.wrong { border-color: var(--danger); background: #fdeeee; color: #6e1c1c; }
+  .feedback { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--primary-light); font-size: 14px; border-left: 4px solid var(--primary); }
+  .path { display: flex; flex-direction: column; gap: 10px; }
+  .level { display: flex; align-items: center; gap: 12px; padding: 13px; border-radius: 14px; border: 2px solid #dbe8e5; background: var(--white); }
+  .level .num { width: 38px; height: 38px; border-radius: 11px; background: #dfece9; color: var(--muted); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+  .level.done { border-color: var(--success); background: #f7fdf9; }
+  .level.done .num { background: var(--success); color: var(--white); }
+  .level.current { border-color: var(--primary); }
+  .level.current .num { background: var(--primary); color: var(--white); }
+  .level.locked { opacity: 0.55; }
+  .triage-card { background: #f7fcfb; border: 1.5px solid #cde8e2; border-radius: 14px; padding: 16px; margin: 12px 0; text-align: center; font-weight: 600; font-size: 15px; }
+  .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .qr-demo { background: #fff; border: 2px dashed var(--primary); border-radius: 14px; padding: 16px; text-align: center; margin: 12px 0; }
+  .check-item { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #dbe8e5; border-radius: 10px; margin-bottom: 8px; cursor: pointer; font-size: 14px; }
+  .cert-box { border: 2px solid #d4af37; background: #fffdf7; border-radius: 16px; padding: 20px; margin-top: 14px; text-align: center; }
+  .cert-ribbon { display: inline-block; background: #d49b27; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 12px; border-radius: 20px; margin-bottom: 6px; }
+  .cert-title { font-size: 20px; font-weight: 800; color: var(--primary-dark); }
+  .cert-name { font-size: 18px; font-weight: 700; color: #874306; margin: 6px 0; border-bottom: 1px solid #e6cfa0; display: inline-block; padding: 0 18px; }
+  .badges-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0; }
+  .badge-card { background: #fff4e5; border: 1.5px solid #f7c594; border-radius: 12px; padding: 8px 12px; color: #874306; font-weight: 700; font-size: 13px; }
+  .q-btn { background: var(--white); border: 1.5px solid var(--primary); color: var(--primary-dark); padding: 7px 12px; border-radius: 20px; font-size: 13px; cursor: pointer; margin: 3px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #e3ece9; }
+  .hidden { display: none !important; }
+  .final-score { font-size: 42px; font-weight: 800; color: var(--primary); text-align: center; margin: 6px 0; }
+  .center { text-align: center; }
+  input.name-input { width: 100%; padding: 11px; border: 1.5px solid #d5e6e2; border-radius: 10px; font-size: 15px; margin-top: 8px; }
+  footer.disclaimer-foot { max-width: 780px; margin: 0 auto 24px; padding: 0 18px; font-size: 11px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+  <svg id="bg-pattern" style="position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0.55;">
+  <defs>
+    <pattern id="entero-pat" width="180" height="180" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#006b54" stroke-opacity="0.22" stroke-width="1.8">
+        <rect x="28" y="44" width="22" height="46" rx="8" transform="rotate(-18 39 67)"/>
+        <path d="M33 34h12l2 10H31z" transform="rotate(-18 39 67)"/>
+        <ellipse cx="126" cy="48" rx="11" ry="6" transform="rotate(25 126 48)"/>
+        <circle cx="126" cy="48" r="2.5" fill="#006b54" fill-opacity="0.22"/>
+        <ellipse cx="88" cy="136" rx="12" ry="6.5" transform="rotate(-30 88 136)"/>
+        <circle cx="88" cy="136" r="2.5" fill="#006b54" fill-opacity="0.22"/>
+        <circle cx="148" cy="125" r="3.5" stroke="#f39200" stroke-opacity="0.35"/>
+        <circle cx="42" cy="145" r="3" stroke="#f39200" stroke-opacity="0.35"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#entero-pat)"/>
+</svg>
+
+<header>
+  <h1>Путь эксперта по Энтерожермине</h1>
+  <div class="mode-switch">
+    <button id="btn-mode-pharm" type="button" class="active" onclick="appSetMode('pharm')">Фармацевт</button>
+    <button id="btn-mode-rep" type="button" onclick="appSetMode('rep')">Представитель</button>
+  </div>
+</header>
+<div class="demo-banner">
+  Демонстрационный прототип (v4). Все тексты предварительные и подлежат согласованию с медотделом и комплаенсом.
+</div>
+<div class="score-strip">
+  <span class="score-pill">⭐ Баллы: <span id="global-xp">0</span> XP</span>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span>Общий прогресс:</span>
+    <div class="mini-progress"><div id="global-progress-bar"></div></div>
+    <span id="global-pct">0%</span>
+  </div>
+</div>
+
+<main>
+  <div style="background: linear-gradient(120deg, #005c48 0%, #0d8a72 60%, #19a68a 100%); color: #fff; border-radius: 22px; padding: 20px 24px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 16px; box-shadow: 0 10px 25px rgba(0, 92, 72, 0.18);">
+  <div>
+    <div style="display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
+      <span style="background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.3px;">ИНТЕРАКТИВИУМ</span>
+      <span style="background: #f39200; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700;">ЖКТ • ЭНТЕРОЖЕРМИНА</span>
+      <span style="background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600;">🏆 +200 баллов</span>
+    </div>
+    <h2 style="color: #fff; font-size: 20px; margin-bottom: 4px;">Спецпроект: Путь эксперта у кассы</h2>
+    <p style="color: rgba(255,255,255,0.9); font-size: 13px; margin: 0;">Пример визуальной оболочки для раздела «Академия Opella» (ФармЗнание)</p>
+  </div>
+  <div style="font-size: 44px; flex-shrink: 0; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));">🧪</div>
+</div>
+
+<!-- ============ РЕЖИМ: ФАРМАЦЕВТ ============ -->
+<section id="mode-pharm">
+  <div id="pharm-home" class="card">
+    <div class="hero-banner">
+      <div class="hero-ico">💊</div>
+      <div>
+        <h2 style="margin-bottom:3px;">Микрообучение за 3 минуты</h2>
+        <p class="muted" style="margin-bottom:0;">Карточки-шпаргалки и симулятор живого диалога у кассы.</p>
+        <div class="pill-tags">
+          <span class="pill-tag">8 карточек</span>
+          <span class="pill-tag">2 симуляции со шкалой доверия</span>
+          <span class="pill-tag">Бейджи</span>
+        </div>
+      </div>
+    </div>
+    <input id="pharm-name" class="name-input" placeholder="Введите ваше имя (необязательно)">
+    <button class="btn" type="button" onclick="appStartPharm()">Начать обучение</button>
+  </div>
+
+  <div id="pharm-module" class="card hidden">
+    <div class="step-header">
+      <span class="step-badge" id="pharm-module-step">Экран 1 из 3</span>
+      <span class="muted" style="font-size:12px;">Нажимайте на карточки для разворота</span>
+    </div>
+    <div class="progress"><div id="pharm-progress-bar" style="width:0%"></div></div>
+    <div id="pharm-module-content"></div>
+    <button class="btn" id="pharm-next" type="button" onclick="appNextPharmScreen()">Далее</button>
+  </div>
+
+  <div id="pharm-case" class="card hidden">
+    <div class="step-header">
+      <h3 id="case-title" style="margin:0;">Симулятор диалога</h3>
+      <span class="step-badge" id="case-step">Шаг 1</span>
+    </div>
+    <div class="trust-bar-wrap">
+      <div class="trust-top"><span>Доверие покупателя</span><span id="pharm-trust-val">50%</span></div>
+      <div class="trust-track"><div class="trust-fill" id="pharm-trust-fill" style="width:50%"></div></div>
+    </div>
+    <div class="chat-box" id="case-chat"></div>
+    <div id="case-options"></div>
+    <div id="case-feedback" class="hidden feedback"></div>
+    <button class="btn hidden" id="case-next" type="button" onclick="appNextCaseStep()">Далее</button>
+  </div>
+
+  <div id="pharm-test" class="card hidden">
+    <h3>Экспресс-проверка (5 вопросов)</h3>
+    <div class="muted" id="test-step"></div>
+    <div class="progress"><div id="test-progress-bar" style="width:0%"></div></div>
+    <p id="test-question" style="font-weight:600;margin:10px 0;"></p>
+    <div id="test-options"></div>
+    <div id="test-feedback" class="hidden feedback"></div>
+    <button class="btn hidden" id="test-next" type="button" onclick="appNextTestQuestion()">Далее</button>
+  </div>
+
+  <div id="pharm-result" class="card hidden center">
+    <h2>Модуль пройден!</h2>
+    <div class="final-score" id="pharm-score"></div>
+    <p id="pharm-result-text"></p>
+    <div id="pharm-badges" class="badges-grid"></div>
+    <button class="btn secondary" type="button" onclick="appRestartPharm()">Пройти заново</button>
+  </div>
+</section>
+
+<!-- ============ РЕЖИМ: ПРЕДСТАВИТЕЛЬ ============ -->
+<section id="mode-rep" class="hidden">
+  <div id="rep-home" class="card">
+    <h2>Путь «Визит-тренера»</h2>
+    <p class="muted">Пройдите 4 интерактивных тренажёра, чтобы получить статус и проводить мини-обучение в аптеках.</p>
+    <input id="rep-name" class="name-input" placeholder="ФИО представителя (для сертификата, можно оставить пустым)">
+    <div class="path" id="rep-path" style="margin-top:14px;"></div>
+    <div id="rep-cert-wrap" class="hidden cert-box">
+      <div class="cert-ribbon">Сертификат квалификации</div>
+      <div class="cert-title">Визит-тренер по Энтерожермине</div>
+      <div class="cert-name" id="cert-holder-name">Представитель команды</div>
+      <p class="muted" style="margin-bottom:0;font-size:13px;">Допущен к проведению 3-минутных мини-обучений фармацевтов на визите.</p>
+    </div>
+    <button class="btn" id="btn-open-level" type="button" onclick="appOpenRepLevel()">Открыть текущий тренажёр</button>
+    <button class="btn secondary" type="button" onclick="appShowRating()">Рейтинг команды по региону</button>
+    <div class="center">
+      <button class="skip-link" type="button" onclick="appFastPassAll()">Быстрый пропуск всех уровней (для демо на защите)</button>
+    </div>
+  </div>
+
+  <!-- Уровень 1: Правда или Миф -->
+  <div id="rep-lvl-1" class="card hidden">
+    <span class="step-badge">Ступень 1 из 4 • Знаю</span>
+    <h3 style="margin-top:8px;">Блиц «Правда или миф» о препарате</h3>
+    <p class="muted" id="blitz-progress">Утверждение 1 из 3</p>
+    <div class="triage-card" id="blitz-statement"></div>
+    <div id="blitz-options" class="two-cols">
+      <button class="btn" type="button" onclick="appAnswerBlitz(true)">Правда</button>
+      <button class="btn" type="button" onclick="appAnswerBlitz(false)">Миф</button>
+    </div>
+    <div id="blitz-feedback" class="hidden feedback"></div>
+    <button class="btn hidden" id="blitz-next" type="button" onclick="appNextBlitz()">Далее</button>
+    <button class="btn secondary" type="button" onclick="appBackRepHome()">Назад к карте</button>
+  </div>
+
+  <!-- Уровень 2: Триаж комплаенса -->
+  <div id="rep-lvl-2" class="card hidden">
+    <span class="step-badge">Ступень 2 из 4 • Понимаю</span>
+    <h3 style="margin-top:8px;">Тренажёр границ рекомендации (Комплаенс)</h3>
+    <p class="muted" id="triage-progress">Ситуация 1 из 3</p>
+    <div class="triage-card" id="triage-case"></div>
+    <div class="two-cols">
+      <button class="btn" type="button" onclick="appAnswerTriage('ok')">✅ По инструкции</button>
+      <button class="btn secondary" type="button" onclick="appAnswerTriage('doc')">🩺 К врачу</button>
+    </div>
+    <div id="triage-feedback" class="hidden feedback"></div>
+    <button class="btn hidden" id="triage-next" type="button" onclick="appNextTriage()">Далее</button>
+    <button class="btn secondary" type="button" onclick="appBackRepHome()">Назад к карте</button>
+  </div>
+
+  <!-- Уровень 3: Симуляция визита со шкалой доверия -->
+  <div id="rep-lvl-3" class="card hidden">
+    <div class="step-header">
+      <span class="step-badge">Ступень 3 из 4 • Умею</span>
+      <span class="muted" id="sim-step-label">Шаг 1 из 2</span>
+    </div>
+    <h3 style="margin-top:6px;">Симулятор визита в аптеку</h3>
+    <div class="trust-bar-wrap">
+      <div class="trust-top"><span>Лояльность фармацевта</span><span id="rep-trust-val">40%</span></div>
+      <div class="trust-track"><div class="trust-fill" id="rep-trust-fill" style="width:40%"></div></div>
+    </div>
+    <div class="chat-box" id="sim-chat"></div>
+    <div id="sim-options"></div>
+    <div id="sim-feedback" class="hidden feedback"></div>
+    <button class="btn hidden" id="sim-next" type="button" onclick="appNextSimStep()">Далее</button>
+    <button class="btn secondary" type="button" onclick="appBackRepHome()">Назад к карте</button>
+  </div>
+
+  <!-- Уровень 4: Режим визит-тренера с QR -->
+  <div id="rep-lvl-4" class="card hidden">
+    <span class="step-badge">Ступень 4 из 4 • Рекомендую</span>
+    <h3 style="margin-top:8px;">Режим «Визит-тренер» на планшете</h3>
+    <p class="muted">Покажите QR-код фармацевту в конце визита для запуска 3-минутного модуля:</p>
+    <div class="qr-demo">
+      <svg width="110" height="110" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <rect width="100" height="100" fill="#fff"/>
+        <rect x="8" y="8" width="26" height="26" fill="none" stroke="#064e44" stroke-width="5"/>
+        <rect x="15" y="15" width="12" height="12" fill="#064e44"/>
+        <rect x="66" y="8" width="26" height="26" fill="none" stroke="#064e44" stroke-width="5"/>
+        <rect x="73" y="15" width="12" height="12" fill="#064e44"/>
+        <rect x="8" y="66" width="26" height="26" fill="none" stroke="#064e44" stroke-width="5"/>
+        <rect x="15" y="73" width="12" height="12" fill="#064e44"/>
+        <rect x="44" y="12" width="12" height="12" fill="#0c7b6b"/>
+        <rect x="44" y="44" width="14" height="14" fill="#0c7b6b"/>
+        <rect x="68" y="48" width="10" height="22" fill="#064e44"/>
+        <rect x="46" y="72" width="24" height="10" fill="#0c7b6b"/>
+        <rect x="78" y="78" width="14" height="14" fill="#064e44"/>
+      </svg>
+      <div style="font-size:12px;font-weight:700;color:var(--primary-dark);margin-top:4px;">QR-ссылка на модуль фармацевта (демо)</div>
+    </div>
+    <p style="font-weight:600;font-size:14px;">Отметьте шаги проведённого мини-обучения:</p>
+    <label class="check-item"><input type="checkbox" id="chk-1"> Показал 3 карточки-шпаргалки на экране</label>
+    <label class="check-item"><input type="checkbox" id="chk-2"> Разобрал 1 кейс у кассы без лечебных обещаний</label>
+    <label class="check-item"><input type="checkbox" id="chk-3"> Передал QR-код для закрепления в смартфоне</label>
+    <button class="btn" type="button" onclick="appFinishCoachLevel()">Зафиксировать визит и получить сертификат</button>
+    <button class="btn secondary" type="button" onclick="appBackRepHome()">Назад к карте</button>
+  </div>
+
+  <!-- Рейтинг -->
+  <div id="rep-rating" class="card hidden">
+    <h3>Рейтинг по региону (демо-данные)</h3>
+    <table>
+      <thead><tr><th>#</th><th>Представитель</th><th>Ступень</th><th>Баллы</th></tr></thead>
+      <tbody id="rating-body"></tbody>
+    </table>
+    <button class="btn secondary" type="button" onclick="appBackRepHome()">Назад к карте</button>
+  </div>
+</section>
+
+<!-- ============ АССИСТЕНТ ============ -->
+<div class="card">
+  <h3>Быстрый помощник по продукту (прототип)</h3>
+  <p class="muted">Нажмите на частый вопрос, чтобы увидеть шаблон корректного ответа.</p>
+  <div class="chat-box" id="assist-chat" style="min-height:56px;"></div>
+  <div style="margin-top:8px;">
+    <button class="q-btn" type="button" onclick="appAskAssist(0)">Приём с антибиотиками?</button>
+    <button class="q-btn" type="button" onclick="appAskAssist(1)">Рекомендация детям?</button>
+    <button class="q-btn" type="button" onclick="appAskAssist(2)">Условия хранения?</button>
+    <button class="q-btn" type="button" onclick="appAskAssist(3)">Сравнение с конкурентами?</button>
+  </div>
+</div>
+</main>
+<footer class="disclaimer-foot">
+  This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+</footer>
+<script>
+var PHARM_SCREENS = [
+  {
+    title: "1. Баланс микробиоты кишечника",
+    text: "Микробиота — экосистема полезных бактерий, помогающая переваривать пищу и поддерживать защитный барьер.",
+    diagram: true,
+    cards: [
+      { ico: "🛡️", front: "Защитный барьер", back: "Полезная микробиота препятствует размножению нежелательных микроорганизмов." },
+      { ico: "⚖️", front: "Пищеварение", back: "Участвует в расщеплении нутриентов и синтезе витаминов группы B и K." }
+    ]
+  },
+  {
+    title: "2. Когда покупателю нужна поддержка?",
+    text: "Нажмите на карточку ситуации, чтобы открыть речевой модуль для диалога у кассы:",
+    diagram: false,
+    cards: [
+      { ico: "💊", front: "Антибиотики", back: "Спросите: «Какой антибиотик назначен и какой день приёма?»" },
+      { ico: "✈️", front: "Поездки и отпуск", back: "Уточните, едут ли с семьёй дети — от возраста зависит выбор формы выпуска." },
+      { ico: "🥗", front: "Смена рациона", back: "Непривычная вода и еда могут вызывать дискомфорт. Напомните об условиях хранения." }
+    ]
+  },
+  {
+    title: "3. Формула грамотной рекомендации",
+    text: "Энтерожермина — пробиотик на основе спор Bacillus clausii [демо-текст на согласование с медотделом]:",
+    diagram: false,
+    cards: [
+      { ico: "🔬", front: "Споры Bacillus clausii", back: "Устойчивы к кислой среде желудка и достигают кишечника в активном виде." },
+      { ico: "📋", front: "По инструкции", back: "Не давайте лечебных гарантий. Сверяйте дозировку с инструкцией." },
+      { ico: "🩺", front: "Когда к врачу?", back: "При температуре, острых болях, а также для малышей и беременных." }
+    ]
+  }
+];
+
+var CASES = [
+  {
+    title: "Кейс 1 из 2: приём антибиотиков",
+    badge: "Точный вопрос",
+    clientName: "Покупатель (курс антибиотиков)",
+    intro: "Здравствуйте! Я сейчас пью антибиотик, и кишечник совсем расстроился. Что посоветуете?",
+    steps: [
+      {
+        options: [
+          { text: "Уточнить: какой антибиотик и как давно принимаете, чтобы подобрать подходящую поддержку.", correct: true, trustDelta: 25, clientReply: "Пью третий день, врач назначил курс на неделю.", feedback: "Верно! Уточняющий вопрос сразу повышает доверие покупателя." },
+          { text: "Возьмите любой пробиотик с витрины, они все одинаковые.", correct: false, trustDelta: -25, clientReply: "Хм, хотелось бы более точного совета...", feedback: "Неверно. Обезличенный ответ снижает доверие." }
+        ]
+      },
+      {
+        options: [
+          { text: "Рассмотрите Энтерожермину — пробиотик со спорами Bacillus clausii для поддержки микрофлоры. Принимайте по инструкции, при сомнениях обратитесь к врачу.", correct: true, trustDelta: 25, clientReply: "Спасибо, всё понятно и по делу! Возьму.", feedback: "Отлично! Грамотная рекомендация без лечебных обещаний." },
+          { text: "Это гарантированно вылечит кишечник за один день.", correct: false, trustDelta: -30, clientReply: "Звучит слишком громко, я подумаю.", feedback: "Недопустимо давать лечебные гарантии." }
+        ]
+      }
+    ]
+  },
+  {
+    title: "Кейс 2 из 2: отпуск с семьёй",
+    badge: "Эксперт в поездке",
+    clientName: "Покупатель (собирает аптечку)",
+    intro: "Добрый день! Уезжаем в отпуск с ребёнком, в поездках часто бывает дискомфорт от новой еды. Что взять?",
+    steps: [
+      {
+        options: [
+          { text: "Уточнить возраст ребёнка и напомнить, что перед применением у детей стоит посоветоваться с педиатром.", correct: true, trustDelta: 25, clientReply: "Ребёнку 5 лет, обязательно уточню у нашего врача.", feedback: "Верно! Внимание к возрасту ребёнка — обязательный стандарт." },
+          { text: "Берите самую большую пачку на всю семью без уточнений.", correct: false, trustDelta: -25, clientReply: "А детям точно можно такую же дозировку?", feedback: "Неверно. Без уточнения возраста легко ошибиться." }
+        ]
+      },
+      {
+        options: [
+          { text: "Для поддержки микрофлоры в поездке подойдёт Энтерожермина (споры Bacillus clausii). Сверяйтесь с инструкцией по дозировке и условиям хранения.", correct: true, trustDelta: 25, clientReply: "Отлично, беру в дорожную аптечку. Спасибо!", feedback: "Верно! Чёткий акцент на инструкцию и хранение." },
+          { text: "Этот препарат заменит любые другие лекарства в отпуске.", correct: false, trustDelta: -25, clientReply: "Сомневаюсь, что одно средство от всего.", feedback: "Нельзя завышать ожидания от препарата." }
+        ]
+      }
+    ]
+  }
+];
+
+var PHARM_TEST = [
+  { q: "Что такое пробиотик?", options: ["Антибиотик широкого спектра", "Препарат с полезными микроорганизмами", "Витамин группы B"], correct: 1 },
+  { q: "Что входит в состав препарата Энтерожермина?", options: ["Споры Bacillus clausii", "Лактобактерии ацидофильные", "Бифидобактерии лонгум"], correct: 0 },
+  { q: "Когда чаще вспоминают о поддержке микрофлоры?", options: ["Только при головной боли", "При приёме антибиотиков и в поездках", "Никогда"], correct: 1 },
+  { q: "Что важно сделать фармацевту перед рекомендацией?", options: ["Уточнить ситуацию и опираться на инструкцию", "Пообещать мгновенный эффект", "Не задавать вопросов"], correct: 0 },
+  { q: "Когда нужно направить посетителя к врачу?", options: ["Никогда", "При тревожных симптомах, а также для детей и беременных", "Только по просьбе"], correct: 1 }
+];
+
+var BLITZ_DATA = [
+  { stmt: "Споры Bacillus clausii устойчивы к кислой среде желудка.", isTrue: true, fb: "Правда! Именно споровая форма помогает бактериям пройти желудочный барьер." },
+  { stmt: "Представитель может обещать фармацевту, что препарат вылечит любую инфекцию за 1 день.", isTrue: false, fb: "Миф! Лечебные гарантии и выход за рамки инструкции запрещены комплаенсом." },
+  { stmt: "Условия хранения Энтерожермины нужно всегда сверять с инструкцией к конкретной форме.", isTrue: true, fb: "Правда! Разные формы выпуска могут иметь свои требования к температуре хранения." }
+];
+
+var TRIAGE_DATA = [
+  { text: "Взрослый покупатель просит средство для поддержки микрофлоры на фоне курса антибиотиков.", ans: "ok", fb: "Верно: рекомендация в рамках инструкции с уточнением деталей." },
+  { text: "У ребёнка 2 лет высокая температура и сильная боль в животе.", ans: "doc", fb: "Верно: при острых симптомах и температуре у ребёнка необходим врач." },
+  { text: "Беременная женщина спрашивает, можно ли ей пробиотик в поездку.", ans: "doc", fb: "Верно: при беременности необходима предварительная консультация врача." }
+];
+
+var SIM_STEPS = [
+  {
+    intro: "Фармацевт: «У нас и так вся полка в пробиотиках. Зачем мне тратить время на ещё один?»",
+    options: [
+      { text: "«Вы правы, выбор большой. Покажу за 2 минуты, чем отличаются споры Bacillus clausii и когда покупателям удобен такой формат.»", correct: true, delta: 30, reply: "Ну, если за 2 минуты и по делу — давайте посмотрим.", fb: "Верно! Присоединение к позиции фармацевта и конкретика снимают сопротивление." },
+      { text: "«Потому что наш препарат самый лучший на рынке!»", correct: false, delta: -25, reply: "Все так говорят, мне некогда.", fb: "Неверно. Голословные сравнения вызывают отторжение." }
+    ]
+  },
+  {
+    intro: "Фармацевт: «И как мне быстро объяснять это покупателю у кассы, когда очередь?»",
+    options: [
+      { text: "«Вот 3 готовые карточки-шпаргалки на экране и QR-код — прохождение займёт 3 минуты в свободное окно.»", correct: true, delta: 30, reply: "Удобно, что коротко и без воды. Отправьте QR.", fb: "Отлично! Вы перевели разговор в практический инструмент." },
+      { text: "«Я оставлю вам инструкцию на 10 страниц, почитайте вечером.»", correct: false, delta: -20, reply: "Вечером у меня нет сил читать инструкции.", fb: "Неверно. Формат микрообучения создан как раз вместо длинных брошюр." }
+    ]
+  }
+];
+
+var REP_LEVELS = [
+  { id: 1, name: "Знаю", desc: "Блиц «Правда или миф» по препарату и спорам Bacillus clausii" },
+  { id: 2, name: "Понимаю", desc: "Тренажёр комплаенса: по инструкции vs направление к врачу" },
+  { id: 3, name: "Умею", desc: "Симулятор визита в аптеку со шкалой лояльности фармацевта" },
+  { id: 4, name: "Рекомендую", desc: "Режим «Визит-тренер» с QR-кодом и сертификация" }
+];
+
+var REP_RATING = [
+  { name: "Иванова А.", level: "Рекомендую", score: 920 },
+  { name: "Петров С.", level: "Умею", score: 780 },
+  { name: "Сидорова М.", level: "Понимаю", score: 610 },
+  { name: "Кузнецов Д.", level: "Знаю", score: 340 }
+];
+
+var ASSIST_QA = [
+  { q: "Приём с антибиотиками?", a: "Уточните запрос, объясните роль микрофлоры и сошлитесь на инструкцию. [Демо-ответ]" },
+  { q: "Рекомендация детям?", a: "Сверяйте возрастные ограничения по инструкции и рекомендуйте консультацию педиатра. [Демо-ответ]" },
+  { q: "Условия хранения?", a: "Всегда проверяйте температурный режим в инструкции к конкретной упаковке. [Демо-ответ]" },
+  { q: "Сравнение с конкурентами?", a: "Опирайтесь только на утверждённые данные о составе и форме выпуска. [Демо-ответ]" }
+];
+
+var pharmScreen = 0, caseIdx = 0, caseStep = 0, caseCorrectCount = 0, pharmTrust = 50;
+var globalXP = 0, completedTasks = 0, totalDemoTasks = 11;
+
+function appAddXP(pts, stepDone) {
+  globalXP += pts;
+  if (stepDone) completedTasks = Math.min(totalDemoTasks, completedTasks + 1);
+  var pct = Math.round((completedTasks / totalDemoTasks) * 100);
+  el('global-xp').textContent = globalXP;
+  el('global-progress-bar').style.width = pct + '%';
+  el('global-pct').textContent = pct + '%';
+}
+var testIdx = 0, testScore = 0, pharmBadges = [];
+var repLevelsDone = [], blitzIdx = 0, triageIdx = 0, simStepIdx = 0, repTrust = 40;
+
+document.body.style.backgroundImage =
+  "url(\"data:image/svg+xml," +
+  encodeURIComponent("<svg xmlns='http://w3.org' width='180' height='180' viewBox='0 0 180 180'><g fill='none' stroke='#006b54' stroke-opacity='0.14' stroke-width='1.8'><rect x='28' y='44' width='22' height='46' rx='8' transform='rotate(-18 39 67)'/><path d='M33 34h12l2 10H31z' transform='rotate(-18 39 67)'/><ellipse cx='126' cy='48' rx='11' ry='6' transform='rotate(25 126 48)'/><circle cx='126' cy='48' r='2.5' fill='#006b54' fill-opacity='0.14'/><ellipse cx='88' cy='136' rx='12' ry='6.5' transform='rotate(-30 88 136)'/><circle cx='88' cy='136' r='2.5' fill='#006b54' fill-opacity='0.14'/><circle cx='148' cy='125' r='3.5' stroke='#f39200' stroke-opacity='0.25'/><circle cx='42' cy='145' r='3' stroke='#f39200' stroke-opacity='0.25'/></g></svg>") +
+  "\"), radial-gradient(circle at 15% 15%, rgba(0, 107, 84, 0.08) 0%, transparent 50%), radial-gradient(circle at 85% 85%, rgba(243, 146, 0, 0.06) 0%, transparent 50%)";
+
+function el(id) { return document.getElementById(id); }
+function show(id) { el(id).classList.remove('hidden'); }
+function hide(id) { el(id).classList.add('hidden'); }
+
+function appSetMode(m) {
+  show(m === 'pharm' ? 'mode-pharm' : 'mode-rep');
+  hide(m === 'pharm' ? 'mode-rep' : 'mode-pharm');
+  el('btn-mode-pharm').classList.toggle('active', m === 'pharm');
+  el('btn-mode-rep').classList.toggle('active', m === 'rep');
+  if (m === 'rep') appRenderRepPath();
+}
+
+function appHideAllPharm() {
+  ['pharm-home','pharm-module','pharm-case','pharm-test','pharm-result'].forEach(hide);
+}
+
+function appStartPharm() {
+  pharmScreen = 0;
+  appHideAllPharm();
+  show('pharm-module');
+  appRenderPharmScreen();
+}
+
+function appToggleCard(cardEl) {
+  cardEl.classList.toggle('opened');
+}
+
+function appRenderPharmScreen() {
+  var s = PHARM_SCREENS[pharmScreen];
+  el('pharm-module-step').textContent = 'Экран ' + (pharmScreen + 1) + ' из ' + PHARM_SCREENS.length;
+  el('pharm-progress-bar').style.width = ((pharmScreen + 1) / PHARM_SCREENS.length * 100) + '%';
+  var html = '<h3>' + s.title + '</h3><p>' + s.text + '</p>';
+  if (s.diagram) {
+    html += '<div class="visual-diagram"><svg width="100%" height="84" viewBox="0 0 420 84" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="6" y="10" width="118" height="64" rx="12" fill="#e0f5f1" stroke="#0c7b6b" stroke-width="1.5"/>' +
+      '<text x="65" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#064e44">1. Норма</text>' +
+      '<text x="65" y="55" text-anchor="middle" font-size="11" fill="#182725">Баланс флоры</text>' +
+      '<path d="M130 42 L146 42" stroke="#0c7b6b" stroke-width="2"/>' +
+      '<rect x="151" y="10" width="118" height="64" rx="12" fill="#fff3e6" stroke="#f49342" stroke-width="1.5"/>' +
+      '<text x="210" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#9c4a06">2. Нагрузка</text>' +
+      '<text x="210" y="55" text-anchor="middle" font-size="11" fill="#182725">Антибиотики</text>' +
+      '<path d="M275 42 L291 42" stroke="#0c7b6b" stroke-width="2"/>' +
+      '<rect x="296" y="10" width="118" height="64" rx="12" fill="#e8f8ef" stroke="#219e5c" stroke-width="1.5"/>' +
+      '<text x="355" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#124d2d">3. Поддержка</text>' +
+      '<text x="355" y="55" text-anchor="middle" font-size="11" fill="#182725">Bacillus clausii</text></svg></div>';
+  }
+  html += '<div class="flip-grid">';
+  for (var i = 0; i < s.cards.length; i++) {
+    var c = s.cards[i];
+    html += '<div class="info-card" onclick="appToggleCard(this)"><div class="card-front-wrap"><div class="card-ico">' + c.ico + '</div><strong>' + c.front + '</strong><span class="flip-hint">Открыть</span></div><div class="card-back-text">' + c.back + '</div></div>';
+  }
+  html += '</div>';
+  el('pharm-module-content').innerHTML = html;
+  el('pharm-next').textContent = pharmScreen === PHARM_SCREENS.length - 1 ? 'Перейти к симулятору' : 'Далее';
+}
+
+function appNextPharmScreen() {
+  pharmScreen++;
+  if (pharmScreen < PHARM_SCREENS.length) appRenderPharmScreen();
+  else appStartCases();
+}
+
+function appUpdatePharmTrust(val) {
+  pharmTrust = Math.max(10, Math.min(100, val));
+  el('pharm-trust-val').textContent = pharmTrust + '%';
+  el('pharm-trust-fill').style.width = pharmTrust + '%';
+  el('pharm-trust-fill').style.background = pharmTrust >= 50 ? '#219e5c' : '#d94343';
+}
+
+function appAddMsg(boxId, isUser, avatar, text) {
+  var box = el(boxId);
+  box.innerHTML += '<div class="msg-row' + (isUser ? ' user' : '') + '"><div class="avatar">' + avatar + '</div><div class="bubble">' + text + '</div></div>';
+  box.scrollTop = box.scrollHeight;
+}
+
+function appStartCases() {
+  caseIdx = 0;
+  pharmBadges = [];
+  appHideAllPharm();
+  show('pharm-case');
+  appLoadCase(0);
+}
+
+function appLoadCase(idx) {
+  caseIdx = idx;
+  caseStep = 0;
+  caseCorrectCount = 0;
+  appUpdatePharmTrust(50);
+  var c = CASES[caseIdx];
+  el('case-title').textContent = c.title;
+  el('case-chat').innerHTML = '';
+  appAddMsg('case-chat', false, '🧑', '<strong>' + c.clientName + ':</strong> ' + c.intro);
+  appRenderCaseStep();
+}
+
+function appRenderCaseStep() {
+  var c = CASES[caseIdx];
+  var step = c.steps[caseStep];
+  el('case-step').textContent = 'Шаг ' + (caseStep + 1) + ' из ' + c.steps.length;
+  hide('case-feedback');
+  hide('case-next');
+  var html = '';
+  for (var i = 0; i < step.options.length; i++) {
+    html += '<button class="option" type="button" onclick="appChooseCase(' + i + ')">' + step.options[i].text + '</button>';
+  }
+  el('case-options').innerHTML = html;
+}
+
+function appChooseCase(i) {
+  var c = CASES[caseIdx];
+  var step = c.steps[caseStep];
+  var o = step.options[i];
+  var btns = document.querySelectorAll('#case-options .option');
+  for (var idx = 0; idx < btns.length; idx++) {
+    btns[idx].disabled = true;
+    if (step.options[idx].correct) btns[idx].classList.add('correct');
+    if (idx === i && !step.options[idx].correct) btns[idx].classList.add('wrong');
+  }
+  appAddMsg('case-chat', true, '👩‍⚕️', o.text);
+  appAddMsg('case-chat', false, '🧑', o.clientReply);
+  appUpdatePharmTrust(pharmTrust + o.trustDelta);
+  if (o.correct) caseCorrectCount++;
+  if (o.correct) appAddXP(50, true);
+  el('case-feedback').textContent = o.feedback;
+  show('case-feedback');
+
+  if (caseStep === c.steps.length - 1) {
+    if (caseCorrectCount === c.steps.length && pharmBadges.indexOf(c.badge) === -1) pharmBadges.push(c.badge);
+    el('case-next').textContent = caseIdx === CASES.length - 1 ? 'Перейти к тесту' : 'Следующий кейс';
+  } else {
+    el('case-next').textContent = 'Далее';
+  }
+  show('case-next');
+}
+
+function appNextCaseStep() {
+  var c = CASES[caseIdx];
+  caseStep++;
+  if (caseStep < c.steps.length) appRenderCaseStep();
+  else if (caseIdx + 1 < CASES.length) appLoadCase(caseIdx + 1);
+  else appStartTest();
+}
+
+function appStartTest() {
+  testIdx = 0;
+  testScore = 0;
+  appHideAllPharm();
+  show('pharm-test');
+  appRenderTestQuestion();
+}
+
+function appRenderTestQuestion() {
+  var t = PHARM_TEST[testIdx];
+  el('test-step').textContent = 'Вопрос ' + (testIdx + 1) + ' из ' + PHARM_TEST.length;
+  el('test-progress-bar').style.width = (testIdx / PHARM_TEST.length * 100) + '%';
+  el('test-question').textContent = t.q;
+  hide('test-feedback');
+  hide('test-next');
+  var html = '';
+  for (var i = 0; i < t.options.length; i++) {
+    html += '<button class="option" type="button" onclick="appAnswerTest(' + i + ')">' + t.options[i] + '</button>';
+  }
+  el('test-options').innerHTML = html;
+}
+
+function appAnswerTest(i) {
+  var t = PHARM_TEST[testIdx];
+  var btns = document.querySelectorAll('#test-options .option');
+  for (var idx = 0; idx < btns.length; idx++) {
+    btns[idx].disabled = true;
+    if (idx === t.correct) btns[idx].classList.add('correct');
+    if (idx === i && i !== t.correct) btns[idx].classList.add('wrong');
+  }
+  var ok = i === t.correct;
+  if (ok) testScore++;
+  if (ok) appAddXP(30, true);
+  el('test-feedback').textContent = ok ? 'Верно!' : 'Неверно. Правильный вариант выделен зелёным.';
+  show('test-feedback');
+  el('test-next').textContent = testIdx === PHARM_TEST.length - 1 ? 'Результат' : 'Далее';
+  show('test-next');
+}
+
+function appNextTestQuestion() {
+  testIdx++;
+  if (testIdx < PHARM_TEST.length) appRenderTestQuestion();
+  else appShowPharmResult();
+}
+
+function appShowPharmResult() {
+  appHideAllPharm();
+  show('pharm-result');
+  var pct = Math.round(testScore / PHARM_TEST.length * 100);
+  var name = el('pharm-name').value.trim() || 'Фармацевт';
+  if (pct >= 80 && pharmBadges.indexOf('Знаток микробиоты') === -1) pharmBadges.push('Знаток микробиоты');
+  el('pharm-score').textContent = pct + '%';
+  el('pharm-result-text').textContent = name + ', верных ответов: ' + testScore + ' из ' + PHARM_TEST.length + '.';
+  el('pharm-badges').innerHTML = pharmBadges.length
+    ? pharmBadges.map(function (b) { return '<div class="badge-card">🏅 ' + b + '</div>'; }).join('')
+    : '<span class="muted">Бейджи пока не получены</span>';
+}
+
+function appRestartPharm() {
+  appHideAllPharm();
+  show('pharm-home');
+}
+
+/* ==================== ПРЕДСТАВИТЕЛЬ (4 ТРЕНАЖЁРА) ==================== */
+function appHideAllRep() {
+  ['rep-home','rep-lvl-1','rep-lvl-2','rep-lvl-3','rep-lvl-4','rep-rating'].forEach(hide);
+}
+
+function appRenderRepPath() {
+  var maxDone = repLevelsDone.length ? Math.max.apply(null, repLevelsDone) : -1;
+  var allDone = repLevelsDone.length === 4;
+  el('rep-path').innerHTML = REP_LEVELS.map(function (lv, i) {
+    var state = 'locked';
+    if (repLevelsDone.indexOf(i) !== -1) state = 'done';
+    else if (i === maxDone + 1) state = 'current';
+    var stText = state === 'done' ? '✓ Тренажёр пройден' : state === 'current' ? '● Доступен тренажёр' : '🔒 Откроется далее';
+    return '<div class="level ' + state + '"><div class="num">' + (state === 'done' ? '✓' : lv.id) + '</div><div><strong>' + lv.name + '</strong><div class="muted">' + lv.desc + '</div><div class="muted" style="font-size:12px;">' + stText + '</div></div></div>';
+  }).join('');
+
+  if (allDone) {
+    var rName = el('rep-name').value.trim() || 'Представитель команды';
+    el('cert-holder-name').textContent = rName;
+    show('rep-cert-wrap');
+    el('btn-open-level').textContent = 'Повторить тренажёр 4';
+  } else {
+    hide('rep-cert-wrap');
+    el('btn-open-level').textContent = 'Открыть тренажёр ступени ' + (maxDone + 2);
+  }
+}
+
+function appBackRepHome() {
+  appHideAllRep();
+  show('rep-home');
+  appRenderRepPath();
+}
+
+function appOpenRepLevel() {
+  var maxDone = repLevelsDone.length ? Math.max.apply(null, repLevelsDone) : -1;
+  var nextIdx = Math.min(maxDone + 1, 3);
+  appHideAllRep();
+  if (nextIdx === 0) {
+    blitzIdx = 0;
+    show('rep-lvl-1');
+    appRenderBlitz();
+  } else if (nextIdx === 1) {
+    triageIdx = 0;
+    show('rep-lvl-2');
+    appRenderTriage();
+  } else if (nextIdx === 2) {
+    simStepIdx = 0;
+    repTrust = 40;
+    show('rep-lvl-3');
+    appStartSimStep();
+  } else {
+    show('rep-lvl-4');
+  }
+}
+
+function appRenderBlitz() {
+  var b = BLITZ_DATA[blitzIdx];
+  el('blitz-progress').textContent = 'Утверждение ' + (blitzIdx + 1) + ' из ' + BLITZ_DATA.length;
+  el('blitz-statement').textContent = b.stmt;
+  hide('blitz-feedback');
+  hide('blitz-next');
+    document.querySelectorAll('#blitz-options button').forEach(function(b) {
+    b.disabled = false; b.style.background = ''; b.style.color = ''; b.style.border = '';
+  });
+}
+
+function appAnswerBlitz(choice) {
+  var b = BLITZ_DATA[blitzIdx];
+  var correctAns = (typeof b.ans !== 'undefined') ? b.ans : b.isTrue;
+  var btns = document.querySelectorAll('#blitz-options button');
+  btns.forEach(function(btn, idx) {
+    btn.disabled = true;
+    btn.style.background = '#e8efed';
+    btn.style.color = '#6b7c79';
+    btn.style.border = '2px solid transparent';
+    var isBtnTrue = (idx === 0);
+    if (isBtnTrue === correctAns) {
+      btn.style.background = '#e6f6ec';
+      btn.style.color = '#1b8f52';
+      btn.style.border = '2px solid #2e9e5b';
+    } else if (isBtnTrue === choice && choice !== correctAns) {
+      btn.style.background = '#fbeaea';
+      btn.style.color = '#d63b3b';
+      btn.style.border = '2px solid #d63b3b';
+    }
+  });
+  var ok = (choice === correctAns);
+  if (ok && typeof appAddXP === 'function') appAddXP(40, true);
+  el('blitz-feedback').textContent = (ok ? 'Верно! ' : 'Не совсем так. ') + (b.fb || b.feedback || '');
+  show('blitz-feedback');
+  el('blitz-next').textContent = blitzIdx === BLITZ_DATA.length - 1 ? 'Завершить блиц' : 'Следующий факт';
+  show('blitz-next');
+}
+  var b = BLITZ_DATA[blitzIdx];
+  var btns = document.querySelectorAll('#blitz-options button');
+  btns.forEach(function(btn, idx) {
+    btn.disabled = true;
+    btn.style.background = '#e8efed';
+    btn.style.color = '#6b7c79';
+    btn.style.border = '2px solid transparent';
+    var isBtnTrue = (idx === 0);
+    if (isBtnTrue === b.isTrue) {
+      btn.style.background = '#e6f6ec';
+      btn.style.color = '#1b8f52';
+      btn.style.border = '2px solid #2e9e5b';
+    } else if (isBtnTrue === choice && choice !== b.isTrue) {
+      btn.style.background = '#fbeaea';
+      btn.style.color = '#d63b3b';
+      btn.style.border = '2px solid #d63b3b';
+    }
+  });
+  var ok = (choice === b.isTrue);
+  if (ok) { blitzScore++; appAddXP(40, true); }
+  el('blitz-feedback').textContent = (ok ? 'Верно! ' : 'Не совсем так. ') + b.fb;
+  show('blitz-feedback');
+  el('blitz-next').textContent = blitzIdx === BLITZ_DATA.length - 1 ? 'Завершить блиц' : 'Следующий факт';
+  show('blitz-next');
+
+function appNextBlitz() {
+  blitzIdx++;
+  if (blitzIdx < BLITZ_DATA.length) appRenderBlitz();
+  else {
+    if (repLevelsDone.indexOf(0) === -1) repLevelsDone.push(0);
+    appBackRepHome();
+  }
+}
+
+function appRenderTriage() {
+  var t = TRIAGE_DATA[triageIdx];
+  el('triage-progress').textContent = 'Ситуация ' + (triageIdx + 1) + ' из ' + TRIAGE_DATA.length;
+  el('triage-case').textContent = t.text;
+  hide('triage-feedback');
+  hide('triage-next');
+}
+
+function appAnswerTriage(choice) {
+  var t = TRIAGE_DATA[triageIdx];
+  if (choice === t.ans) appAddXP(40, true);
+  el('triage-feedback').textContent = (choice === t.ans ? 'Отлично! ' : 'Обратите внимание: ') + t.fb;
+  show('triage-feedback');
+  el('triage-next').textContent = triageIdx === TRIAGE_DATA.length - 1 ? 'Завершить ступень 2' : 'Следующая ситуация';
+  show('triage-next');
+}
+
+function appNextTriage() {
+  triageIdx++;
+  if (triageIdx < TRIAGE_DATA.length) appRenderTriage();
+  else {
+    if (repLevelsDone.indexOf(1) === -1) repLevelsDone.push(1);
+    appBackRepHome();
+  }
+}
+
+function appUpdateRepTrust(val) {
+  repTrust = Math.max(10, Math.min(100, val));
+  el('rep-trust-val').textContent = repTrust + '%';
+  el('rep-trust-fill').style.width = repTrust + '%';
+  el('rep-trust-fill').style.background = repTrust >= 50 ? '#219e5c' : '#d94343';
+}
+
+function appStartSimStep() {
+  var s = SIM_STEPS[simStepIdx];
+  el('sim-step-label').textContent = 'Шаг ' + (simStepIdx + 1) + ' из ' + SIM_STEPS.length;
+  if (simStepIdx === 0) {
+    el('sim-chat').innerHTML = '';
+    appUpdateRepTrust(40);
+  }
+  appAddMsg('sim-chat', false, '👩‍⚕️', s.intro);
+  hide('sim-feedback');
+  hide('sim-next');
+  var html = '';
+  for (var i = 0; i < s.options.length; i++) {
+    html += '<button class="option" type="button" onclick="appChooseSim(' + i + ')">' + s.options[i].text + '</button>';
+  }
+  el('sim-options').innerHTML = html;
+}
+
+function appChooseSim(i) {
+  var s = SIM_STEPS[simStepIdx];
+  var o = s.options[i];
+  var btns = document.querySelectorAll('#sim-options .option');
+  for (var idx = 0; idx < btns.length; idx++) {
+    btns[idx].disabled = true;
+    if (s.options[idx].correct) btns[idx].classList.add('correct');
+    if (idx === i && !o.correct) btns[idx].classList.add('wrong');
+  }
+  appAddMsg('sim-chat', true, '💼', o.text);
+  appAddMsg('sim-chat', false, '👩‍⚕️', o.reply);
+  appUpdateRepTrust(repTrust + o.delta);
+   if (o.correct) appAddXP(60, true);
+  el('sim-feedback').textContent = o.fb;
+  show('sim-feedback');
+  el('sim-next').textContent = simStepIdx === SIM_STEPS.length - 1 ? 'Завершить ступень 3' : 'Следующий шаг диалога';
+  show('sim-next');
+}
+
+function appNextSimStep() {
+  simStepIdx++;
+  if (simStepIdx < SIM_STEPS.length) appStartSimStep();
+  else {
+    if (repLevelsDone.indexOf(2) === -1) repLevelsDone.push(2);
+    appBackRepHome();
+  }
+}
+
+function appFinishCoachLevel() {
+  if (!el('chk-1').checked || !el('chk-2').checked || !el('chk-3').checked) {
+    alert('Отметьте все 3 пункта чек-листа проведения мини-обучения на визите.');
+    return;
+  }
+  if (repLevelsDone.indexOf(3) === -1) repLevelsDone.push(3);
+  appBackRepHome();
+}
+
+function appFastPassAll() {
+  repLevelsDone = [0, 1, 2, 3];
+  appBackRepHome();
+}
+
+function appShowRating() {
+  appHideAllRep();
+  show('rep-rating');
+  el('rating-body').innerHTML = REP_RATING.map(function (r, i) {
+    return '<tr><td>' + (i + 1) + '</td><td>' + r.name + '</td><td>' + r.level + '</td><td>' + r.score + '</td></tr>';
+  }).join('');
+}
+
+function appAskAssist(i) {
+  var box = el('assist-chat');
+  box.innerHTML += '<div class="msg-row user"><div class="bubble">' + ASSIST_QA[i].q + '</div></div>';
+  box.innerHTML += '<div class="msg-row"><div class="avatar">🤖</div><div class="bubble">' + ASSIST_QA[i].a + '</div></div>';
+  box.scrollTop = box.scrollHeight;
+}
+
+appRenderRepPath();
+</script>
+</body>
+</html>
