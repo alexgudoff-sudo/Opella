@@ -217,6 +217,15 @@
     white-space: nowrap;
   }
 
+  .level:not(.locked) {
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .level:not(.locked):active {
+    transform: scale(0.98);
+    background: var(--primary-light);
+  }
+
 </style>
 </head>
 <body>
@@ -347,7 +356,6 @@
       <div class="cert-name" id="cert-holder-name">Представитель команды</div>
       <p class="muted" style="margin-bottom:0;font-size:13px;">Допущен к проведению 3-минутных мини-обучений фармацевтов на визите.</p>
     </div>
-    <button class="btn" id="btn-open-level" type="button" onclick="appOpenRepLevel()">Открыть текущий тренажёр</button>
     <button class="btn secondary" type="button" onclick="appShowRating()">Рейтинг команды по региону</button>
     <div class="center">
       <button class="skip-link" type="button" onclick="appFastPassAll()">Быстрый пропуск всех уровней (для демо на защите)</button>
@@ -825,24 +833,19 @@ function appHideAllRep() {
 
 function appRenderRepPath() {
   var maxDone = repLevelsDone.length ? Math.max.apply(null, repLevelsDone) : -1;
-  var allDone = repLevelsDone.length === 4;
   el('rep-path').innerHTML = REP_LEVELS.map(function (lv, i) {
     var state = 'locked';
     if (repLevelsDone.indexOf(i) !== -1) state = 'done';
     else if (i === maxDone + 1) state = 'current';
-    var stText = state === 'done' ? '✓ Тренажёр пройден' : state === 'current' ? '● Доступен тренажёр' : '🔒 Откроется далее';
-    return '<div class="level ' + state + '"><div class="num">' + (state === 'done' ? '✓' : lv.id) + '</div><div><strong>' + lv.name + '</strong><div class="muted">' + lv.desc + '</div><div class="muted" style="font-size:12px;">' + stText + '</div></div></div>';
+    var status = state === 'done' ? '✓ Пройдено (нажмите, чтобы повторить)' : state === 'current' ? '▶ Нажмите, чтобы начать' : '🔒 Откроется после предыдущей ступени';
+    var clickAttr = state !== 'locked' ? ' onclick="appOpenRepLevel(' + i + ')"' : '';
+    var arrow = state !== 'locked' ? '<div style="margin-left:auto;font-size:22px;color:var(--primary);font-weight:700;">›</div>' : '';
+    return '<div class="level ' + state + '"' + clickAttr + '>' +
+      '<div class="num">' + (state === 'done' ? '✓' : lv.id) + '</div>' +
+      '<div><strong>' + lv.name + '</strong><div class="muted">' + lv.desc + '</div>' +
+      '<div style="font-size:12px;font-weight:600;color:var(--primary);margin-top:3px;">' + status + '</div></div>' +
+      arrow + '</div>';
   }).join('');
-
-  if (allDone) {
-    var rName = el('rep-name').value.trim() || 'Представитель команды';
-    el('cert-holder-name').textContent = rName;
-    show('rep-cert-wrap');
-    el('btn-open-level').textContent = 'Повторить тренажёр 4';
-  } else {
-    hide('rep-cert-wrap');
-    el('btn-open-level').textContent = 'Открыть тренажёр ступени ' + (maxDone + 2);
-  }
 }
 
 function appBackRepHome() {
@@ -851,9 +854,9 @@ function appBackRepHome() {
   appRenderRepPath();
 }
 
-function appOpenRepLevel() {
+function appOpenRepLevel(chosenIdx) {
   var maxDone = repLevelsDone.length ? Math.max.apply(null, repLevelsDone) : -1;
-  var nextIdx = Math.min(maxDone + 1, 3);
+  repLevelIdx = (typeof chosenIdx === 'number') ? chosenIdx : Math.min(maxDone + 1, REP_LEVELS.length - 1);
   appHideAllRep();
   if (nextIdx === 0) {
     blitzIdx = 0;
