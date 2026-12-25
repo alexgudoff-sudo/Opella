@@ -1389,9 +1389,12 @@ function appFinishEduCheck() {
 function el(id) { return document.getElementById(id); }
 function show(id) {
   var elem = el(id);
-  if (elem) elem.classList.remove('hidden');
-  if (id && (id.indexOf('mode-') === 0 || id.indexOf('pharm-') === 0 || id.indexOf('rep-') === 0 || id.indexOf('learn-pane-') === 0)) {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (elem) {
+    elem.classList.remove('hidden');
+    if (elem.classList.contains('card')) {
+      var y = elem.getBoundingClientRect().top + window.pageYOffset - 75;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
   }
 }
 
