@@ -226,6 +226,73 @@
     background: var(--primary-light);
   }
 
+  /* ===== ФОРМАТЫ ОБУЧЕНИЯ ФАРМАЦЕВТА ===== */
+  .learn-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+  .learn-tab {
+    background: var(--primary-light); color: var(--primary-dark); border: none;
+    padding: 9px 6px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .learn-tab.active { background: var(--primary); color: var(--white); }
+  .audio-box {
+    background: #f2f8f6; border: 1.5px solid #cfe3dd; border-radius: 16px; padding: 14px; margin: 10px 0;
+  }
+  .audio-controls { display: flex; align-items: center; gap: 12px; }
+  .play-btn {
+    width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--primary);
+    color: #fff; font-size: 16px; cursor: pointer; flex-shrink: 0;
+  }
+  .audio-track { flex: 1; height: 6px; background: #d4e6e0; border-radius: 6px; overflow: hidden; }
+  .audio-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.3s linear; }
+  .spore-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+  .spore-step {
+    border: 2px solid #d5e6e0; background: #fff; border-radius: 14px; padding: 10px 4px;
+    text-align: center; cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+  .spore-step.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); }
+  .spore-box {
+    background: #f4faf8; border-left: 4px solid var(--primary); padding: 12px 14px;
+    border-radius: 12px; font-size: 14px; margin-top: 8px;
+  }
+  .flag-list { list-style: none; margin: 8px 0; font-size: 13px; }
+  .flag-list li { padding: 8px 10px; border-radius: 10px; margin-bottom: 6px; background: #fff5f5; border-left: 3px solid var(--danger); }
+
+  /* ===== БЛОК ПРОВЕРКИ ЗНАНИЙ (ЭДЬЮТЕЙНМЕНТ) ===== */
+  .algo-slot {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border: 1.5px dashed #b9d4cc; border-radius: 12px; margin-bottom: 6px;
+    background: #f8fbfa; font-size: 13px; min-height: 44px;
+  }
+  .algo-slot.filled { border-style: solid; border-color: var(--primary); background: var(--primary-light); font-weight: 600; }
+  .algo-num {
+    width: 24px; height: 24px; border-radius: 50%; background: var(--primary);
+    color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .phrase-btn {
+    display: block; width: 100%; text-align: left; padding: 11px 13px; margin-bottom: 8px;
+    border: 1.5px solid #d5e6e0; border-radius: 12px; background: #fff; font-size: 13px; cursor: pointer;
+  }
+  .phrase-btn.found-err { border-color: var(--danger); background: #fdeaea; color: #8c1d1d; font-weight: 600; }
+  .phrase-btn.ok-phrase { border-color: var(--success); background: #e8f7ef; }
+  /* ===== КОНКУРЕНТНЫЙ АНАЛИЗ (1 НА 1) ===== */
+  .comp-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+  .comp-btn {
+    border: 1.5px solid #cfe3dd; background: #fff; color: var(--primary-dark);
+    padding: 8px 4px; border-radius: 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .comp-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .comp-row {
+    background: #f7fbf9; border: 1px solid #dcebe6; border-radius: 14px;
+    padding: 10px 12px; margin-bottom: 8px; font-size: 12px;
+  }
+  .comp-row-title { font-weight: 700; color: var(--muted); font-size: 11px; text-transform: uppercase; margin-bottom: 5px; }
+  .comp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .comp-side-our { background: #e6f5f0; padding: 7px 9px; border-radius: 10px; border-left: 3px solid var(--primary); }
+  .comp-side-other { background: #fff; padding: 7px 9px; border-radius: 10px; border-left: 3px solid #b0bec5; }
+  .query-chip {
+    display: inline-block; background: var(--primary-light); color: var(--primary-dark);
+    border: none; border-radius: 12px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+    margin: 3px 4px 3px 0; cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -300,13 +367,90 @@
   </div>
 
   <div id="pharm-module" class="card hidden">
-    <div class="step-header">
-      <span class="step-badge" id="pharm-module-step">Экран 1 из 3</span>
-      <span class="muted" style="font-size:12px;">Нажимайте на карточки для разворота</span>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <span class="step-badge">Шаг 1 • Обучение фармацевта</span>
+      <span class="muted" id="learn-counter" style="font-size:12px;">Формат 1 из 3</span>
     </div>
-    <div class="progress"><div id="pharm-progress-bar" style="width:0%"></div></div>
-    <div id="pharm-module-content"></div>
-    <button class="btn" id="pharm-next" type="button" onclick="appNextPharmScreen()">Далее</button>
+    <div class="learn-tabs" style="grid-template-columns:repeat(4,1fr);">
+      <button class="learn-tab active" type="button" onclick="appShowLearnTab(0)">🎧 Аудио</button>
+      <button class="learn-tab" type="button" onclick="appShowLearnTab(1)">🧬 Путь</button>
+      <button class="learn-tab" type="button" onclick="appShowLearnTab(2)">📋 Памятка</button>
+      <button class="learn-tab" type="button" onclick="appShowLearnTab(3)">⚖️ Сравнение</button>
+    </div>
+
+    <!-- Формат №21: Аудиоурок на 3 минуты -->
+    <div id="learn-pane-0">
+      <h3>Аудиоурок на 3 минуты (Формат №21)</h3>
+      <p class="muted" style="font-size:13px;">Короткий разбор для наушников: как за 30 секунд объяснить покупателю действие пробиотика.</p>
+      <div class="audio-box">
+        <div class="audio-controls">
+          <button class="play-btn" id="audio-play-btn" type="button" onclick="appToggleAudio()">▶</button>
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:700;margin-bottom:5px;">Выпуск 1. Зачем пробиотику оболочка споры?</div>
+            <div class="audio-track"><div class="audio-fill" id="audio-fill"></div></div>
+          </div>
+          <span class="muted" id="audio-time" style="font-size:12px;">0:00 / 3:00</span>
+        </div>
+        <div id="audio-script" style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbe0d9;font-size:13px;color:var(--text);">
+          <strong>Тезис спикера:</strong> «Когда покупатель берёт антибиотик, он боится дискомфорта в кишечнике. Объясните просто: обычные бактерии частично погибают в кислоте желудка, а в Энтерожермине <em>Bacillus clausii</em> находятся в защитной споровой оболочке — они проходят желудок без потерь и начинают работать там, где нужно».
+        </div>
+      </div>
+    </div>
+
+    <!-- Формат №7: Схема «Путь споры» -->
+    <div id="learn-pane-1" class="hidden">
+      <h3>Интерактивная схема «Путь споры» (Формат №7)</h3>
+      <p class="muted" style="font-size:13px;">Нажимайте на этапы ЖКТ, чтобы отследить прохождение <em>Bacillus clausii</em>:</p>
+      <div class="spore-steps">
+        <div class="spore-step active" onclick="appSelectSpore(0)">1. Флакон<br>🧪</div>
+        <div class="spore-step" onclick="appSelectSpore(1)">2. Желудок<br>🔥</div>
+        <div class="spore-step" onclick="appSelectSpore(2)">3. Кишечник<br>🌱</div>
+        <div class="spore-step" onclick="appSelectSpore(3)">4. Баланс<br>🛡️</div>
+      </div>
+      <div class="spore-box" id="spore-detail">
+        <strong>1. Флакон-юнидоза:</strong> Внутри только очищенная вода и споры <em>Bacillus clausii</em> без вкуса и запаха. Перед открытием флакон нужно обязательно встряхнуть.
+      </div>
+    </div>
+
+    <!-- Формат №16-17: Чек-лист консультации и Памятка у кассы -->
+    <div id="learn-pane-2" class="hidden">
+      <h3>Чек-лист и Памятка у кассы (Форматы №16–17)</h3>
+      <div style="background:#eaf7f3;padding:10px 12px;border-radius:12px;font-size:13px;margin-bottom:8px;">
+        <strong>✅ Что сказать покупателю по инструкции:</strong><br>
+        • Хранить без холодильника (при температуре до 30 °C)<br>
+        • Встряхнуть флакон перед открытием, принимать только внутрь<br>
+        • Можно принимать параллельно с антибиотиками (лучше разносить по времени)
+      </div>
+      <p style="font-size:13px;font-weight:700;margin-bottom:4px;">🚩 Когда обязательно направить к врачу:</p>
+      <ul class="flag-list">
+        <li>Высокая температура, сильная боль в животе или кровь в стуле</li>
+        <li>Диарея у младенцев или признаки обезвоживания</li>
+        <li>Беременность, грудное вскармливание или тяжёлый иммунодефицит</li>
+      </ul>
+    </div>
+
+    <!-- Формат: Конкурентный анализ (Энтерожермина vs Конкуренты) -->
+    <div id="learn-pane-3" class="hidden">
+      <h3>⚖️ Сравнение с другими средствами</h3>
+      <p class="muted" style="font-size:12px;">Выберите препарат с полки для наглядного разбора «1 на 1»:</p>
+      <div class="comp-btns">
+        <button class="comp-btn active" id="cmp-btn-0" type="button" onclick="appSelectCompetitor(0)">vs Линекс</button>
+        <button class="comp-btn" id="cmp-btn-1" type="button" onclick="appSelectCompetitor(1)">vs Бак-Сет Форте</button>
+        <button class="comp-btn" id="cmp-btn-2" type="button" onclick="appSelectCompetitor(2)">vs Энтерол</button>
+      </div>
+      <div id="comp-table-box"></div>
+
+      <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbe0d9;">
+        <div style="font-size:12px;font-weight:700;margin-bottom:4px;">🔎 Быстрый ориентир по запросу покупателя:</div>
+        <button class="query-chip" type="button" onclick="appShowQueryTip(0)">Непереносимость лактозы</button>
+        <button class="query-chip" type="button" onclick="appShowQueryTip(1)">Нужно именно лекарство, не БАД</button>
+        <button class="query-chip" type="button" onclick="appShowQueryTip(2)">Аллергия на дрожжи / катетер</button>
+        <div id="query-tip-box" class="hidden" style="margin-top:6px;padding:8px 10px;background:#fff8eb;border-left:3px solid var(--accent);border-radius:10px;font-size:12px;"></div>
+      </div>
+      <p class="muted" style="font-size:10px;margin-top:8px;">Сравнение составлено на основе инструкций по применению (РФ/РБ); ограничения могут зависеть от формы выпуска.</p>
+    </div>
+
+    <button class="btn" id="pharm-next" type="button" onclick="appNextLearnStep()">Далее к схеме «Путь споры» →</button>
   </div>
 
   <div id="pharm-case" class="card hidden">
@@ -322,6 +466,52 @@
     <div id="case-options"></div>
     <div id="case-feedback" class="hidden feedback"></div>
     <button class="btn hidden" id="case-next" type="button" onclick="appNextCaseStep()">Далее</button>
+  </div>
+  <!-- ===== ПРОВЕРКА ЗНАНИЙ: АЛГОРИТМ И ПОИСК ОШИБКИ ===== -->
+  <div id="pharm-edu-check" class="card hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span class="step-badge">Шаг 2 • Проверка знаний</span>
+      <span class="muted" id="edu-check-step" style="font-size:12px;">Тренажёр 1 из 2</span>
+    </div>
+
+    <!-- Мини-игра 1: Собери алгоритм (1 -> 2 -> 3 -> 4) -->
+    <div id="edu-game-algo">
+      <h3>🔢 Собери алгоритм консультации</h3>
+      <p class="muted" style="font-size:13px;">Нажимайте на шаги ниже в правильном порядке работы с покупателем:</p>
+      <div id="algo-slots" style="margin:10px 0;">
+        <div class="algo-slot" id="slot-0"><span class="algo-num">1</span><span class="muted">Первый шаг...</span></div>
+        <div class="algo-slot" id="slot-1"><span class="algo-num">2</span><span class="muted">Второй шаг...</span></div>
+        <div class="algo-slot" id="slot-2"><span class="algo-num">3</span><span class="muted">Третий шаг...</span></div>
+        <div class="algo-slot" id="slot-3"><span class="algo-num">4</span><span class="muted">Четвёртый шаг...</span></div>
+      </div>
+      <div id="algo-pool" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>
+      <div id="algo-fb" class="hidden feedback"></div>
+      <button class="btn secondary hidden" id="algo-reset-btn" type="button" onclick="appInitAlgoGame()">Сбросить порядок</button>
+      <button class="btn hidden" id="algo-next-btn" type="button" onclick="appOpenErrorGame()">Дальше: «Найди ошибку» →</button>
+    </div>
+
+    <!-- Мини-игра 2: Найди ошибку в консультации -->
+    <div id="edu-game-err" class="hidden">
+      <h3>🔍 Найди ошибку в консультации</h3>
+      <p class="muted" style="font-size:13px;">Коллега консультирует покупателя. Нажмите на <strong>единственную фразу с ошибкой</strong>:</p>
+      <div id="err-phrases" style="margin-top:10px;">
+        <button class="phrase-btn" type="button" onclick="appCheckPhrase(0, false, this)">1. «Энтерожермина содержит споры Bacillus clausii, которые устойчивы к кислоте желудка.»</button>
+        <button class="phrase-btn" type="button" onclick="appCheckPhrase(1, false, this)">2. «Перед открытием флакон нужно обязательно встряхнуть.»</button>
+        <button class="phrase-btn" type="button" onclick="appCheckPhrase(2, true, this)">3. «Обязательно уберите упаковку в холодильник и разведите в горячем чае.»</button>
+        <button class="phrase-btn" type="button" onclick="appCheckPhrase(3, false, this)">4. «Принимайте по инструкции, а при высокой температуре обратитесь к врачу.»</button>
+      </div>
+      <div id="err-fb" class="hidden feedback"></div>
+      <button class="btn hidden" id="err-next-btn" type="button" onclick="appStartCompQuiz()">Дальше: «Блиц по конкурентам» →</button>
+    </div>
+        <!-- Мини-игра 3: Проверка знаний по конкурентам -->
+    <div id="edu-game-comp" class="hidden">
+      <h3>⚖️ Блиц по конкурентам: подбери решение</h3>
+      <p class="muted" style="font-size:13px;" id="comp-quiz-q"></p>
+      <div id="comp-quiz-opts" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>
+      <div id="comp-quiz-fb" class="hidden feedback"></div>
+      <button class="btn hidden" id="comp-quiz-next" type="button" onclick="appNextCompQuiz()">Следующий вопрос →</button>
+    </div>
+
   </div>
 
   <div id="pharm-test" class="card hidden">
@@ -349,6 +539,7 @@
     <h2>Путь «Визит-тренера»</h2>
     <p class="muted">Пройдите 4 интерактивных тренажёра, чтобы получить статус и проводить мини-обучение в аптеках.</p>
     <input id="rep-name" class="name-input" placeholder="ФИО представителя (для сертификата, можно оставить пустым)">
+
     <div class="path" id="rep-path" style="margin-top:14px;"></div>
     <div id="rep-cert-wrap" class="hidden cert-box">
       <div class="cert-ribbon">Сертификат квалификации</div>
@@ -363,32 +554,94 @@
   </div>
 
   <!-- Уровень 1: Правда или Миф -->
+  <!-- Ступень 1: Обучение эксперта (Подкаст + Конкуренты + Практики) -->
   <div id="rep-lvl-1" class="card hidden">
-    <span class="step-badge">Ступень 1 из 4 • Знаю</span>
-    <h3 style="margin-top:8px;">Блиц «Правда или миф» о препарате</h3>
-    <p class="muted" id="blitz-progress">Утверждение 1 из 3</p>
-    <div class="triage-card" id="blitz-statement"></div>
-    <div id="blitz-options" class="two-cols">
-      <button class="btn" type="button" onclick="appAnswerBlitz(true)">Правда</button>
-      <button class="btn" type="button" onclick="appAnswerBlitz(false)">Миф</button>
+    <span class="step-badge">Ступень 1 из 4 • Обучение (Знаю)</span>
+    <h3 style="margin-top:8px;">База знаний медицинского представителя</h3>
+    <p class="muted" style="font-size:13px;">Изучите материалы перед переходом к экспертной аттестации:</p>
+
+    <div class="learn-tabs" style="grid-template-columns:repeat(3,1fr);margin-top:10px;">
+      <button class="learn-tab active" id="r1-tab-0" type="button" onclick="appShowR1Tab(0)">🎙️ Подкаст</button>
+      <button class="learn-tab" id="r1-tab-1" type="button" onclick="appShowR1Tab(1)">⚖️ Конкуренты</button>
+      <button class="learn-tab" id="r1-tab-2" type="button" onclick="appShowR1Tab(2)">💡 Практики</button>
     </div>
-    <div id="blitz-feedback" class="hidden feedback"></div>
-    <button class="btn hidden" id="blitz-next" type="button" onclick="appNextBlitz()">Далее</button>
+
+    <!-- Вкладка 1: Подкаст медменеджера -->
+    <div id="r1-pane-0">
+      <div class="audio-box">
+        <div class="audio-controls">
+          <button class="play-btn" id="rep-pod-btn" type="button" onclick="appToggleRepPodcast()">▶</button>
+          <div style="font-size:13px;">
+            <strong>Выпуск: «Аргумент для заведующей аптекой»</strong><br>
+            <span class="muted" style="font-size:12px;">Почему споры Bacillus clausii работают на фоне антибиотиков</span>
+          </div>
+        </div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbe0d9;font-size:12px;">
+          <strong>Ключевой тезис:</strong> «Фокусируйтесь на 3 фактах: защитная оболочка споры проходит кислоту желудка без потерь, 4 штамма устойчивы к ряду антибиотиков, суспензия хранится без холодильника до 30 °C».
+        </div>
+      </div>
+    </div>
+
+    <!-- Вкладка 2: Сравнение с конкурентами -->
+    <div id="r1-pane-1" class="hidden">
+      <div class="comp-btns">
+        <button class="comp-btn active" id="rep-cmp-btn-0" type="button" onclick="appSelectRepCompetitor(0)">vs Линекс</button>
+        <button class="comp-btn" id="rep-cmp-btn-1" type="button" onclick="appSelectRepCompetitor(1)">vs Бак-Сет Форте</button>
+        <button class="comp-btn" id="rep-cmp-btn-2" type="button" onclick="appSelectRepCompetitor(2)">vs Энтерол</button>
+      </div>
+      <div id="rep-comp-table-box"></div>
+    </div>
+
+    <!-- Вкладка 3: Лучшие практики -->
+    <div id="r1-pane-2" class="hidden">
+      <div style="background:#f4faf8;padding:12px;border-radius:14px;font-size:13px;border-left:3px solid var(--accent);">
+        <strong>Возражение: «У нас уже 15 пробиотиков на полке»</strong><br><br>
+        <em>Речевой модуль:</em> «Именно поэтому первостольнику нужен чёткий ориентир под запрос "к антибиотику и без холодильника". Энтерожермина закрывает эту нишу за счёт спор <em>Bacillus clausii</em>. Давайте покажу 3-минутный тренажёр на планшете?»
+      </div>
+    </div>
+
+    <button class="btn" style="margin-top:12px;" type="button" onclick="appCompleteRepStep1()">Завершить обучение и открыть Ступень 2 →</button>
     <button class="btn secondary" type="button" onclick="appBackRepHome()">Назад к карте</button>
   </div>
 
   <!-- Уровень 2: Триаж комплаенса -->
+  <!-- Ступень 2: Экспертная аттестация (Понимаю) -->
   <div id="rep-lvl-2" class="card hidden">
-    <span class="step-badge">Ступень 2 из 4 • Понимаю</span>
-    <h3 style="margin-top:8px;">Тренажёр границ рекомендации (Комплаенс)</h3>
-    <p class="muted" id="triage-progress">Ситуация 1 из 3</p>
-    <div class="triage-card" id="triage-case"></div>
-    <div class="two-cols">
-      <button class="btn" type="button" onclick="appAnswerTriage('ok')">✅ По инструкции</button>
-      <button class="btn secondary" type="button" onclick="appAnswerTriage('doc')">🩺 К врачу</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span class="step-badge">Ступень 2 из 4 • Понимаю</span>
+      <span class="muted" id="r2-progress" style="font-size:12px;">Пройдено: 0 из 4</span>
     </div>
-    <div id="triage-feedback" class="hidden feedback"></div>
-    <button class="btn hidden" id="triage-next" type="button" onclick="appNextTriage()">Далее</button>
+    <h3>🎓 Экспертная аттестация МП</h3>
+    <p class="muted" style="font-size:13px;">Пройдите все 4 тренажёра (механики эдьютейнмента), чтобы подтвердить экспертный уровень и открыть симулятор визита:</p>
+
+    <!-- Меню 4 механик аттестации -->
+    <div id="r2-menu" style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px;">
+      <button class="option" id="r2-btn-compare" style="margin:0;padding:11px;text-align:left;" type="button" onclick="appOpenR2Game('compare')">
+        <strong>⚖️ Сравни и реши</strong><br><span class="muted" style="font-size:11px;">Научный ответ заведующей</span>
+      </button>
+      <button class="option" id="r2-btn-mission" style="margin:0;padding:11px;text-align:left;" type="button" onclick="appOpenR2Game('mission')">
+        <strong>🎯 Миссия эксперта</strong><br><span class="muted" style="font-size:11px;">Кейс со спорами во флаконе</span>
+      </button>
+      <button class="option" id="r2-btn-error" style="margin:0;padding:11px;text-align:left;" type="button" onclick="appOpenR2Game('error')">
+        <strong>🔍 Найди ошибку</strong><br><span class="muted" style="font-size:11px;">Аудит комплаенса на визите</span>
+      </button>
+      <button class="option" id="r2-btn-algo" style="margin:0;padding:11px;text-align:left;" type="button" onclick="appOpenR2Game('algo')">
+        <strong>🔢 Собери алгоритм</strong><br><span class="muted" style="font-size:11px;">Структура визит-тренинга</span>
+      </button>
+      <button class="option" id="r2-btn-comp" style="margin:0;padding:11px;text-align:left;" type="button" onclick="appOpenR2Game('comp')">
+        <strong>📊 Баттл с конкурентами</strong><br><span class="muted" style="font-size:11px;">Линекс, Бак-Сет Форте и Энтерол</span>
+      </button>
+
+    </div>
+
+    <!-- Рабочая зона выбранного тренажёра -->
+    <div id="r2-arena" class="hidden" style="margin-top:10px;">
+      <div id="r2-content"></div>
+      <div id="r2-fb" class="hidden feedback" style="font-size:13px;margin-top:8px;"></div>
+      <button class="btn secondary" style="margin-top:8px;" type="button" onclick="appBackR2Menu()">← Вернуться к списку заданий</button>
+    </div>
+
+    <button class="btn hidden" id="r2-complete-btn" style="margin-top:12px;" type="button" onclick="appCompleteRepStep2()">Завершить аттестацию и открыть Ступень 3 →</button>
     <button class="btn secondary" type="button" onclick="appBackRepHome()">Назад к карте</button>
   </div>
 
@@ -620,8 +873,528 @@ document.body.style.backgroundImage =
   encodeURIComponent("<svg xmlns='http://w3.org' width='180' height='180' viewBox='0 0 180 180'><g fill='none' stroke='#006b54' stroke-opacity='0.14' stroke-width='1.8'><rect x='28' y='44' width='22' height='46' rx='8' transform='rotate(-18 39 67)'/><path d='M33 34h12l2 10H31z' transform='rotate(-18 39 67)'/><ellipse cx='126' cy='48' rx='11' ry='6' transform='rotate(25 126 48)'/><circle cx='126' cy='48' r='2.5' fill='#006b54' fill-opacity='0.14'/><ellipse cx='88' cy='136' rx='12' ry='6.5' transform='rotate(-30 88 136)'/><circle cx='88' cy='136' r='2.5' fill='#006b54' fill-opacity='0.14'/><circle cx='148' cy='125' r='3.5' stroke='#f39200' stroke-opacity='0.25'/><circle cx='42' cy='145' r='3' stroke='#f39200' stroke-opacity='0.25'/></g></svg>") +
   "\"), radial-gradient(circle at 15% 15%, rgba(0, 107, 84, 0.08) 0%, transparent 50%), radial-gradient(circle at 85% 85%, rgba(243, 146, 0, 0.06) 0%, transparent 50%)";
 
+var currentLearnTab = 0, audioTimer = null, audioSec = 0;
+var SPORE_TEXTS = [
+  "<strong>1. Флакон-юнидоза:</strong> Внутри только очищенная вода и споры <em>Bacillus clausii</em> без вкуса и запаха. Перед открытием флакон нужно обязательно встряхнуть.",
+  "<strong>2. Кислая среда желудка:</strong> Плотная оболочка защищает спящую спору от желудочного сока и желчи — бактерии проходят желудок без потерь.",
+  "<strong>3. Тонкий кишечник:</strong> В благоприятной среде спора раскрывается, переходит в активную форму и помогает подавлять рост патогенов.",
+  "<strong>4. Баланс микробиоты:</strong> Бактерии синтезируют витамины группы B, способствуют восстановлению собственной флоры и мягко выводятся через 10–12 дней после курса."
+];
+
+function appToggleAudio() {
+  var btn = el('audio-play-btn');
+  if (audioTimer) {
+    clearInterval(audioTimer);
+    audioTimer = null;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    btn.textContent = '▶';
+    return;
+  }
+  btn.textContent = '⏸';
+  if (typeof appAddXP === 'function' && audioSec === 0) appAddXP(15, false);
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    var utter = new SpeechSynthesisUtterance(
+      "Когда покупатель берёт антибиотик, он боится дискомфорта в кишечнике. Объясните просто: обычные бактерии частично погибают в кислоте желудка, а в Энтерожермине Бациллюс клаузии находятся в защитной споровой оболочке — они проходят желудок без потерь и начинают работать там, где нужно."
+    );
+    utter.lang = 'ru-RU';
+    utter.rate = 1.02;
+    utter.onend = function() {
+      if (audioTimer) { clearInterval(audioTimer); audioTimer = null; }
+      audioSec = 0;
+      btn.textContent = '▶';
+      el('audio-fill').style.width = '100%';
+    };
+    window.speechSynthesis.speak(utter);
+  }
+
+  audioTimer = setInterval(function() {
+    audioSec += 1;
+    if (audioSec > 20) audioSec = 20;
+    var m = Math.floor(audioSec / 60), s = audioSec % 60;
+    el('audio-time').textContent = m + ':' + (s < 10 ? '0' : '') + s + ' / 0:20';
+    el('audio-fill').style.width = Math.round((audioSec / 20) * 100) + '%';
+  }, 1000);
+}
+var COMPETITORS_DATA = [
+  {
+    name: "Линекс",
+    cat: "Лекарственный препарат, пробиотик",
+    comp: "Lactobacillus acidophilus, Bifidobacterium infantis, Enterococcus faecium (не менее 12 млн КОЕ)",
+    contra: "Непереносимость лактозы, дефицит лактазы; возраст до 18 лет (по российской инструкции для классической формы)",
+    takeaway: "В суспензии Энтерожермина нет лактозы (только споры и вода), а споровая оболочка защищает бактерии от кислоты желудка."
+  },
+  {
+    name: "Бак-Сет Форте",
+    cat: "БАД (биологически активная добавка), мультипробиотик",
+    comp: "Комплекс из 14 видов живых пробиотических бактерий (2 млрд КОЕ)",
+    contra: "Индивидуальная непереносимость; для детей с 3 лет и взрослых",
+    takeaway: "Энтерожермина — зарегистрированный лекарственный препарат с изученным профилем спор Bacillus clausii."
+  },
+  {
+    name: "Энтерол",
+    cat: "Лекарственный препарат, противодиарейный пробиотик",
+    comp: "Saccharomyces boulardii CNCM I-745 (живые дрожжевые микроорганизмы, 250 мг)",
+    contra: "Аллергия на дрожжи, центральный венозный катетер, выраженный иммунодефицит, возраст до 1 года",
+    takeaway: "Энтерожермина содержит бактериальные споры Bacillus clausii (не дрожжи) и не имеет противопоказания по венозному катетеру."
+  }
+];
+
+var QUERY_TIPS = [
+  "💡 При непереносимости лактозы важно учитывать, что классический Линекс содержит лактозу, тогда как суспензия Энтерожермина состоит только из спор Bacillus clausii и очищенной воды.",
+  "💡 Если покупатель запрашивает именно лекарственный препарат с доказательной базой, Бак-Сет Форте относится к категории БАД, а Энтерожермина является лекарственным препаратом.",
+  "💡 При аллергии на дрожжи или наличии центрального венозный катетера противопоказаны препараты на основе Saccharomyces boulardii (Энтерол); Энтерожермина содержит бактериальные споры."
+];
+
+function appSelectCompetitor(idx) {
+  for (var i = 0; i < 3; i++) {
+    var b = el('cmp-btn-' + i);
+    if (b) b.classList.toggle('active', i === idx);
+  }
+  var c = COMPETITORS_DATA[idx];
+  el('comp-table-box').innerHTML =
+    '<div class="comp-row"><div class="comp-row-title">Категория</div><div class="comp-pair">' +
+      '<div class="comp-side-our"><strong>Энтерожермина</strong><br>Лекарственный препарат</div>' +
+      '<div class="comp-side-other"><strong>' + c.name + '</strong><br>' + c.cat + '</div>' +
+    '</div></div>' +
+    '<div class="comp-row"><div class="comp-row-title">Состав и форма</div><div class="comp-pair">' +
+      '<div class="comp-side-our">Споры <em>Bacillus clausii</em> (2 млрд в 5 мл / капсуле)</div>' +
+      '<div class="comp-side-other">' + c.comp + '</div>' +
+    '</div></div>' +
+    '<div class="comp-row"><div class="comp-row-title">Ограничения (по инструкции)</div><div class="comp-pair">' +
+      '<div class="comp-side-our">Гиперчувствительность к компонентам</div>' +
+      '<div class="comp-side-other">' + c.contra + '</div>' +
+    '</div></div>' +
+    '<div style="background:#eaf7f3;padding:9px 11px;border-radius:12px;font-size:12px;color:var(--primary-dark);">' +
+      '<strong>🎯 Ключевой акцент:</strong> ' + c.takeaway +
+    '</div>';
+  if (typeof appAddXP === 'function') appAddXP(10, false);
+}
+
+function appShowQueryTip(idx) {
+  var box = el('query-tip-box');
+  box.textContent = QUERY_TIPS[idx];
+  box.classList.remove('hidden');
+}
+
+function appShowLearnTab(idx) {
+  currentLearnTab = idx;
+  for (var i = 0; i < 4; i++) {
+    var pane = el('learn-pane-' + i);
+    if (pane) pane.classList.toggle('hidden', i !== idx);
+  }
+  document.querySelectorAll('#pharm-module .learn-tab').forEach(function(btn, i) {
+    btn.classList.toggle('active', i === idx);
+  });
+  el('learn-counter').textContent = 'Формат ' + (idx + 1) + ' из 4';
+  if (idx === 3) appSelectCompetitor(0);
+  var nextLabels = [
+    'Далее к схеме «Путь споры» →',
+    'Далее к «Памятке у кассы» →',
+    'Далее к «Сравнению с конкурентами» →',
+    'Перейти к проверке знаний →'
+  ];
+  el('pharm-next').textContent = nextLabels[idx];
+}
+
+function appNextLearnStep() {
+  if (currentLearnTab < 3) {
+    appShowLearnTab(currentLearnTab + 1);
+  } else {
+    if (audioTimer) { clearInterval(audioTimer); audioTimer = null; }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (typeof appAddXP === 'function') appAddXP(40, true);
+    appStartEduCheck();
+  }
+}
+var repPodPlaying = false;
+
+function appShowRepTool(idx) {
+  for (var i = 0; i < 5; i++) {
+    var p = el('rep-tool-' + i);
+    var t = el('rep-tool-tab-' + i);
+    if (p) p.classList.toggle('hidden', i !== idx);
+    if (t) t.classList.toggle('active', i === idx);
+  }
+  if (idx === 4) appSelectRepCompetitor(0);
+}
+
+function appSelectRepCompetitor(idx) {
+  for (var i = 0; i < 3; i++) {
+    var b = el('rep-cmp-btn-' + i);
+    if (b) b.classList.toggle('active', i === idx);
+  }
+  var c = COMPETITORS_DATA[idx];
+  el('rep-comp-table-box').innerHTML =
+    '<div class="comp-row"><div class="comp-row-title">Категория</div><div class="comp-pair">' +
+      '<div class="comp-side-our"><strong>Энтерожермина</strong><br>Лекарственный препарат</div>' +
+      '<div class="comp-side-other"><strong>' + c.name + '</strong><br>' + c.cat + '</div>' +
+    '</div></div>' +
+    '<div class="comp-row"><div class="comp-row-title">Состав и форма</div><div class="comp-pair">' +
+      '<div class="comp-side-our">Споры <em>Bacillus clausii</em> (2 млрд в 5 мл / капсуле)</div>' +
+      '<div class="comp-side-other">' + c.comp + '</div>' +
+    '</div></div>' +
+    '<div class="comp-row"><div class="comp-row-title">Ограничения (по инструкции)</div><div class="comp-pair">' +
+      '<div class="comp-side-our">Гиперчувствительность к компонентам</div>' +
+      '<div class="comp-side-other">' + c.contra + '</div>' +
+    '</div></div>' +
+    '<div style="background:#eaf7f3;padding:9px 11px;border-radius:12px;font-size:12px;color:var(--primary-dark);">' +
+      '<strong>🎯 Аргумент на визите:</strong> ' + c.takeaway +
+    '</div>';
+}
+
+function appBackRepEduMenu() {
+  hide('rep-edu-arena');
+  hide('rep-edu-fb');
+  show('rep-edu-menu');
+}
+
+function appOpenRepGame(type) {
+  hide('rep-edu-menu');
+  hide('rep-edu-fb');
+  show('rep-edu-arena');
+  var box = el('rep-edu-content');
+
+  if (type === 'compare') {
+    box.innerHTML =
+      '<div style="font-weight:700;font-size:13px;margin-bottom:6px;">⚖️ Сравни и реши: какой ответ корректнее дать заведующей?</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' +
+        '<div class="option" style="margin:0;padding:10px;font-size:12px;" onclick="appFinishRepEdu(false, \'Вариант А некорректен: B. clausii не заселяют кишечник пожизненно, а работают временно и выводятся через 10–12 дней.\')">' +
+          '<strong>Вариант А</strong><br>«Бактерии встраиваются в стенку кишечника и остаются там навсегда после одного курса»' +
+        '</div>' +
+        '<div class="option" style="margin:0;padding:10px;font-size:12px;" onclick="appFinishRepEdu(true, \'Верно! Честная научная позиция: споры защищены от кислоты, работают на фоне антибиотиков и выводятся после курса.\')">' +
+          '<strong>Вариант Б</strong><br>«Споры проходят желудок без потерь, помогают восстановить флору и мягко выводятся через 10–12 дней»' +
+        '</div>' +
+      '</div>';
+  } else if (type === 'mission') {
+    box.innerHTML =
+      '<div style="font-weight:700;font-size:13px;margin-bottom:6px;">🎯 Миссия эксперта: кейс на визите</div>' +
+      '<p class="muted" style="font-size:12px;margin-bottom:8px;">Фармацевт говорит: «Во флаконе плавают мелкие хлопья, покупатель вернул упаковку». Ваше решение?</p>' +
+      '<button class="option" style="margin:0 0 6px 0;padding:9px;font-size:12px;" onclick="appFinishRepEdu(true, \'Миссия выполнена! Наличие видимых частиц (агрегатов спор) — норма по инструкции, флакон нужно встряхнуть. +50 XP!\')">Показать пункт инструкции: наличие видимых частиц — норма для суспензии спор, перед приёмом нужно встряхнуть</button>' +
+      '<button class="option" style="margin:0;padding:9px;font-size:12px;" onclick="appFinishRepEdu(false, \'Ошибка: это не брак, а естественное свойство спор в очищенной воде.\')">Согласиться, что партия испорчена из-за нарушения температурного режима</button>';
+  } else if (type === 'error') {
+    box.innerHTML =
+      '<div style="font-weight:700;font-size:13px;margin-bottom:6px;">🔍 Найди ошибку в реплике представителя</div>' +
+      '<button class="phrase-btn" onclick="appFinishRepEdu(false, \'Эта фраза верна: хранение допускается до 30 °C.\')">1. «Энтерожермина не требует хранения в холодильнике»</button>' +
+      '<button class="phrase-btn" onclick="appFinishRepEdu(true, \'Ошибка найдена! Препарат предназначен СТРОГО для приёма внутрь, вводить инъекционно запрещено. +50 XP!\')">2. «При острой ситуации суспензию можно ввести внутримышечно»</button>' +
+      '<button class="phrase-btn" onclick="appFinishRepEdu(false, \'Эта фраза верна: в составе 4 полирезистентных штамма.\')">3. «В состав входят 4 штамма Bacillus clausii»</button>';
+  } else if (type === 'algo') {
+    box.innerHTML =
+      '<div style="font-weight:700;font-size:13px;margin-bottom:6px;">🔢 Собери алгоритм визита (1 → 2 → 3)</div>' +
+      '<p class="muted" style="font-size:12px;margin-bottom:6px;">Выберите правильную последовательность действий «Визит-тренера»:</p>' +
+      '<button class="option" style="margin:0 0 6px 0;padding:9px;font-size:12px;" onclick="appFinishRepEdu(true, \'Алгоритм верный! Сначала выявление потребности и комплаенс, затем 3-минутный тренажёр на планшете. +50 XP!\')">1. Уточнить запросы покупателей → 2. Разобрать ключевые отличия и комплаенс → 3. Провести 3-минутный кейс на планшете</button>' +
+      '<button class="option" style="margin:0;padding:9px;font-size:12px;" onclick="appFinishRepEdu(false, \'Нарушена логика визита: начинать сразу с экзамена без выявления потребности неэффективно.\')">1. Сразу запустить экзамен фармацевту → 2. Оставить листовку → 3. Уйти</button>';
+  }
+}
+
+function appFinishRepEdu(isOk, msg) {
+  var fb = el('rep-edu-fb');
+  fb.textContent = (isOk ? '✅ ' : '⚠️ ') + msg;
+  show('rep-edu-fb');
+  if (isOk && typeof appAddXP === 'function') appAddXP(50, true);
+}
+
+
+var REP_EXAM_QS = [
+  {
+    q: "1/5. Почему споры Bacillus clausii сохраняют жизнеспособность при совместном курсе с антибиотиками, но их всё же рекомендуют разносить по времени с приёмом антибиотика?",
+    opts: [
+      "Споры устойчивы к ряду антибиотиков, но вегетативные (проснувшиеся) формы в кишечнике могут быть более чувствительны к высокой концентрации препарата",
+      "При одновременном приёме антибиотик полностью разрушает защитную оболочку споры ещё в желудке"
+    ],
+    ok: 0,
+    fb: "Верно: полирезистентность защищает штаммы, а интервал между приёмами снижает пиковую нагрузку антибиотика на активировавшиеся в кишечнике бактерии."
+  },
+  {
+    q: "2/5. Заведующая аптекой спрашивает: «Заселяют ли бактерии Bacillus clausii кишечник пациента навсегда после курса?» Как ответить научно корректно?",
+    opts: [
+      "Да, они встраиваются в собственную микробиоту и остаются в кишечнике пожизненно",
+      "Нет, это транзиторные помощники: они подавляют патогены, синтезируют витамины группы B и полностью выводятся через 10–12 дней после курса"
+    ],
+    ok: 1,
+    fb: "Точно: честная научная позиция повышает доверие провизоров. Bacillus clausii создают условия для восстановления собственной флоры и затем мягко выводятся."
+  },
+  {
+    q: "3/5. На визите фармацевт жалуется, что во флаконе видны мелкие частицы (лёгкая мутность), и сомневается в качестве партии. Ваши действия?",
+    opts: [
+      "Объяснить, что это естественная агрегация спор Bacillus clausii в очищенной воде — это норма, перед приёмом флакон нужно встряхнуть",
+      "Порекомендовать вернуть всю серию дистрибьютору как брак"
+    ],
+    ok: 0,
+    fb: "Верно: наличие видимых частиц — нормальная особенность суспензии спор, указанная в инструкции по применению."
+  },
+  {
+    q: "4/5. Какое утверждение представителя на визите является грубым нарушением комплаенса и инструкции?",
+    opts: [
+      "«Суспензия не имеет вкуса и запаха, её удобно давать детям по инструкции»",
+      "«При выраженной диарее у пациента суспензию можно ввести внутримышечно для более быстрого эффекта»"
+    ],
+    ok: 1,
+    fb: "Критически важно: суспензия предназначена СТРОГО для приёма внутрь, парентеральное введение категорически запрещено."
+  },
+  {
+    q: "5/5. Покупатель в аптеке просит пробиотик для пациента после химиотерапии с тяжёлым иммунодефицитом. Какой алгоритм должен применить фармацевт?",
+    opts: [
+      "Обязательно направить пациента к лечащему врачу, так как при тяжёлом иммунодефиците назначение пробиотиков требует врачебного контроля",
+      "Самостоятельно назначить двойную дозировку на 14 дней"
+    ],
+    ok: 0,
+    fb: "Правильно: при тяжёлом иммунодефиците существует редкий риск бактериемии, поэтому решение принимает только врач."
+  }
+];
+var repExamIdx = 0, repExamScore = 0;
+
+function appStartRepExam() {
+  repExamIdx = 0; repExamScore = 0;
+  hide('rep-exam-start'); hide('rep-exam-res'); show('rep-exam-box');
+  appRenderRepExamQ();
+}
+
+function appRenderRepExamQ() {
+  var item = REP_EXAM_QS[repExamIdx];
+  el('rep-exam-badge').textContent = 'Вопрос ' + (repExamIdx + 1) + ' из ' + REP_EXAM_QS.length;
+  el('rep-exam-q').textContent = item.q;
+  hide('rep-exam-fb'); hide('rep-exam-next');
+  var box = el('rep-exam-opts'); box.innerHTML = '';
+  item.opts.forEach(function(opt, i) {
+    var b = document.createElement('button');
+    b.className = 'option'; b.style.margin = '0'; b.style.padding = '10px 12px'; b.style.fontSize = '13px';
+    b.textContent = opt;
+    b.onclick = function() {
+      document.querySelectorAll('#rep-exam-opts button').forEach(function(btn, idx) {
+        btn.disabled = true;
+        if (idx === item.ok) btn.classList.add('correct');
+        if (idx === i && i !== item.ok) btn.classList.add('wrong');
+      });
+      if (i === item.ok) repExamScore++;
+      el('rep-exam-fb').textContent = item.fb;
+      show('rep-exam-fb');
+      el('rep-exam-next').textContent = repExamIdx === REP_EXAM_QS.length - 1 ? 'Завершить аттестацию' : 'Следующий вопрос →';
+      show('rep-exam-next');
+    };
+    box.appendChild(b);
+  });
+}
+
+function appNextRepExamQ() {
+  repExamIdx++;
+  if (repExamIdx < REP_EXAM_QS.length) appRenderRepExamQ();
+  else appFinishRepExam();
+}
+
+function appFinishRepExam() {
+  hide('rep-exam-box');
+  var pct = Math.round((repExamScore / REP_EXAM_QS.length) * 100);
+  var passed = pct >= 80;
+  var bonus = repExamScore * 30;
+  if (bonus > 0 && typeof appAddXP === 'function') appAddXP(bonus, passed);
+  el('rep-exam-badge').textContent = passed ? 'Аттестован' : 'Нужен повтор';
+  var res = el('rep-exam-res');
+  res.innerHTML = '<div style="padding:12px;border-radius:12px;background:' + (passed ? '#e8f7ef' : '#fff5f5') + ';">' +
+    '<strong>' + (passed ? '🎓 Экспертная аттестация пройдена!' : '⚠️ Порог 80% не набран') + '</strong><br>' +
+    'Результат: ' + repExamScore + ' из ' + REP_EXAM_QS.length + ' (' + pct + '%). Начислено +' + bonus + ' XP.<br>' +
+    '<span class="muted" style="font-size:12px;">' + (passed ? 'Допуск к проведению визит-тренингов в аптеках подтверждён.' : 'Повторите материалы и пересдайте аттестацию.') + '</span></div>' +
+    '<button class="btn secondary" style="margin-top:8px;padding:9px;font-size:13px;" type="button" onclick="appStartRepExam()">Пройти аттестацию заново</button>';
+  show('rep-exam-res');
+}
+
+function appCheckDiag(isCorrect, btn) {
+  document.querySelectorAll('#diag-btns button').forEach(function(b) { b.disabled = true; });
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+  var res = el('diag-res');
+  res.textContent = isCorrect
+    ? '✅ Верно! 4 штамма с разным профилем устойчивости к антибиотикам. +20 XP начислено!'
+    : 'ℹ️ В составе 4 полирезистентных штамма Bacillus clausii — рекомендуем пройти Ступень 1 «Знаю».';
+  res.classList.remove('hidden');
+  if (isCorrect && typeof appAddXP === 'function') appAddXP(20, false);
+}
+
+function appToggleRepPodcast() {
+  var btn = el('rep-pod-btn');
+  if (repPodPlaying) {
+    repPodPlaying = false;
+    btn.textContent = '▶';
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    return;
+  }
+  repPodPlaying = true;
+  btn.textContent = '⏸';
+  if (typeof appAddXP === 'function') appAddXP(15, false);
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(
+      "Коллеги, на визите в аптеку не перегружайте первостольника сложной микробиологией. Сфокусируйтесь на трёх практических фактах: споры Бациллюс клаузии проходят кислоту желудка без потерь, устойчивы к ряду антибиотиков и не требуют хранения в холодильнике."
+    );
+    u.lang = 'ru-RU';
+    u.onend = function() { repPodPlaying = false; btn.textContent = '▶'; };
+    window.speechSynthesis.speak(u);
+  }
+}
+var ALGO_STEPS = [
+  { order: 0, text: "Уточнить запрос: какой антибиотик и для кого (взрослый/ребёнок)" },
+  { order: 1, text: "Проверить «красные флаги» (температура, младенцы, беременность)" },
+  { order: 2, text: "Рассказать о спорах Bacillus clausii и приёме по инструкции" },
+  { order: 3, text: "Напомнить встряхнуть флакон и хранить при температуре до 30 °C" }
+];
+var algoChosen = [];
+
+function appStartEduCheck() {
+  if (typeof appHideAllPharm === 'function') appHideAllPharm();
+  else ['pharm-home','pharm-module','pharm-case','pharm-test','pharm-result'].forEach(hide);
+  show('pharm-edu-check');
+  show('edu-game-algo');
+  hide('edu-game-err');
+  el('edu-check-step').textContent = 'Тренажёр 1 из 2';
+  appInitAlgoGame();
+}
+
+function appInitAlgoGame() {
+  algoChosen = [];
+  hide('algo-fb'); hide('algo-reset-btn'); hide('algo-next-btn');
+  for (var i = 0; i < 4; i++) {
+    var s = el('slot-' + i);
+    s.classList.remove('filled');
+    s.innerHTML = '<span class="algo-num">' + (i + 1) + '</span><span class="muted">Шаг ' + (i + 1) + '...</span>';
+  }
+  var shuffled = [ALGO_STEPS[2], ALGO_STEPS[0], ALGO_STEPS[3], ALGO_STEPS[1]];
+  var pool = el('algo-pool'); pool.innerHTML = '';
+  shuffled.forEach(function(item) {
+    var b = document.createElement('button');
+    b.className = 'option'; b.style.margin = '0'; b.style.fontSize = '13px';
+    b.textContent = item.text;
+    b.onclick = function() {
+      if (algoChosen.length >= 4) return;
+      b.disabled = true; b.style.opacity = '0.45';
+      var idx = algoChosen.length;
+      algoChosen.push(item.order);
+      var slot = el('slot-' + idx);
+      slot.classList.add('filled');
+      slot.innerHTML = '<span class="algo-num">' + (idx + 1) + '</span><span>' + item.text + '</span>';
+      if (algoChosen.length === 4) appEvaluateAlgo();
+    };
+    pool.appendChild(b);
+  });
+}
+
+function appEvaluateAlgo() {
+  var ok = algoChosen.every(function(val, idx) { return val === idx; });
+  var fb = el('algo-fb');
+  if (ok) {
+    fb.textContent = '✅ Отлично! Алгоритм консультации собран идеально. +50 XP!';
+    if (typeof appAddXP === 'function') appAddXP(50, true);
+    show('algo-next-btn');
+  } else {
+    fb.textContent = '⚠️ Порядок нарушен: сначала уточняем запрос и «красные флаги», затем рассказываем о препарате и правилах приёма.';
+    show('algo-reset-btn');
+  }
+  show('algo-fb');
+}
+
+function appOpenErrorGame() {
+  hide('edu-game-algo');
+  show('edu-game-err');
+  el('edu-check-step').textContent = 'Тренажёр 2 из 2';
+}
+
+function appCheckPhrase(idx, isError, btn) {
+  document.querySelectorAll('#err-phrases button').forEach(function(b) { b.disabled = true; });
+  var fb = el('err-fb');
+  if (isError) {
+    btn.classList.add('found-err');
+    fb.textContent = '✅ Точно! Энтерожермину НЕ нужно хранить в холодильнике (до 30 °C) и нельзя разводить в горячем напитке. +50 XP!';
+    if (typeof appAddXP === 'function') appAddXP(50, true);
+  } else {
+    btn.classList.add('ok-phrase');
+    document.querySelectorAll('#err-phrases button')[2].classList.add('found-err');
+    fb.textContent = 'ℹ️ Эта фраза верна. Ошибка в пункте 3: препарат хранится без холодильника и не смешивается с горячим.';
+  }
+  show('err-fb');
+  show('err-next-btn');
+}
+
+var COMP_QUIZ_DATA = [
+  {
+    q: "1/3. Какой из сравниваемых продуктов зарегистрирован как БАД, а не как лекарственный препарат?",
+    opts: ["Бак-Сет Форте", "Энтерол", "Линекс"],
+    ok: 0,
+    fb: "Верно! Бак-Сет Форте — это БАД (мультипробиотик), тогда как Энтерожермина является лекарственным препаратом."
+  },
+  {
+    q: "2/3. Покупатель уточняет, что у него выраженная непереносимость лактозы. Что важно учесть при сравнении?",
+    opts: ["В суспензии Энтерожермина нет лактозы, а в классическом Линексе она входит в состав", "Во всех четырёх средствах содержится одинаковое количество лактозы"],
+    ok: 0,
+    fb: "Точно! В составе суспензии Энтерожермина только споры Bacillus clausii и очищенная вода."
+  },
+  {
+    q: "3/3. Какое средство содержит живые дрожжевые микроорганизмы (Saccharomyces boulardii) и противопоказано при наличии центрального венозного катетера?",
+    opts: ["Энтерожермина", "Энтерол", "Бак-Сет Форте"],
+    ok: 1,
+    fb: "Правильно! Энтерол содержит дрожжи Saccharomyces boulardii, тогда как Энтерожермина — бактериальные споры Bacillus clausii."
+  }
+];
+var compQuizIdx = 0;
+
+function appStartCompQuiz() {
+  compQuizIdx = 0;
+  hide('edu-game-err');
+  show('edu-game-comp');
+  el('edu-check-step').textContent = 'Тренажёр 3 из 3';
+  appRenderCompQuiz();
+}
+
+function appRenderCompQuiz() {
+  var item = COMP_QUIZ_DATA[compQuizIdx];
+  el('comp-quiz-q').textContent = item.q;
+  hide('comp-quiz-fb');
+  hide('comp-quiz-next');
+  var box = el('comp-quiz-opts');
+  box.innerHTML = '';
+  item.opts.forEach(function(opt, i) {
+    var b = document.createElement('button');
+    b.className = 'option';
+    b.style.margin = '0';
+    b.style.fontSize = '13px';
+    b.textContent = opt;
+    b.onclick = function() {
+      document.querySelectorAll('#comp-quiz-opts button').forEach(function(btn, idx) {
+        btn.disabled = true;
+        if (idx === item.ok) btn.classList.add('correct');
+        if (idx === i && i !== item.ok) btn.classList.add('wrong');
+      });
+      if (i === item.ok && typeof appAddXP === 'function') appAddXP(40, true);
+      el('comp-quiz-fb').textContent = (i === item.ok ? '✅ ' : 'ℹ️ ') + item.fb;
+      show('comp-quiz-fb');
+      el('comp-quiz-next').textContent = compQuizIdx === COMP_QUIZ_DATA.length - 1 ? 'Перейти к финальному блицу →' : 'Следующий вопрос →';
+      show('comp-quiz-next');
+    };
+    box.appendChild(b);
+  });
+}
+
+function appNextCompQuiz() {
+  compQuizIdx++;
+  if (compQuizIdx < COMP_QUIZ_DATA.length) appRenderCompQuiz();
+  else {
+    hide('edu-game-comp');
+    appFinishEduCheck();
+  }
+}
+function appFinishEduCheck() {
+  hide('pharm-edu-check');
+  if (typeof appStartTest === 'function') appStartTest();
+  else if (typeof startTest === 'function') startTest();
+}
+
 function el(id) { return document.getElementById(id); }
-function show(id) { el(id).classList.remove('hidden'); }
+function show(id) {
+  var elem = el(id);
+  if (elem) elem.classList.remove('hidden');
+  if (id && (id.indexOf('mode-') === 0 || id.indexOf('pharm-') === 0 || id.indexOf('rep-') === 0 || id.indexOf('learn-pane-') === 0)) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
 function hide(id) { el(id).classList.add('hidden'); }
 
 function appSetMode(m) {
@@ -760,7 +1533,7 @@ function appNextCaseStep() {
   caseStep++;
   if (caseStep < c.steps.length) appRenderCaseStep();
   else if (caseIdx + 1 < CASES.length) appLoadCase(caseIdx + 1);
-  else appStartTest();
+  else appStartEduCheck();
 }
 
 function appStartTest() {
@@ -854,6 +1627,118 @@ function appBackRepHome() {
   appRenderRepPath();
 }
 
+function appShowR1Tab(idx) {
+  for (var i = 0; i < 3; i++) {
+    var p = el('r1-pane-' + i);
+    var t = el('r1-tab-' + i);
+    if (p) p.classList.toggle('hidden', i !== idx);
+    if (t) t.classList.toggle('active', i === idx);
+  }
+  if (idx === 1 && typeof appSelectRepCompetitor === 'function') appSelectRepCompetitor(0);
+}
+
+function appCompleteRepStep1() {
+  if (repLevelsDone.indexOf(0) === -1) {
+    repLevelsDone.push(0);
+    if (typeof appAddXP === 'function') appAddXP(40, true);
+  }
+  appBackRepHome();
+}
+var r2Passed = {};
+
+function appInitR2() {
+  r2Passed = {};
+  appBackR2Menu();
+  hide('r2-complete-btn');
+  el('r2-progress').textContent = 'Пройдено: 0 из 4';
+  ['compare','mission','error','algo','comp'].forEach(function(k) {
+    var b = el('r2-btn-' + k);
+    if (b) { b.style.borderColor = ''; b.style.background = ''; }
+  });
+}
+
+function appBackR2Menu() {
+  hide('r2-arena');
+  hide('r2-fb');
+  show('r2-menu');
+}
+
+function appOpenR2Game(type) {
+  hide('r2-menu');
+  hide('r2-fb');
+  show('r2-arena');
+  var box = el('r2-content');
+
+  if (type === 'compare') {
+    box.innerHTML =
+      '<div style="font-weight:700;font-size:14px;margin-bottom:6px;">⚖️ Сравни и реши: вопрос заведующей о действии в ЖКТ</div>' +
+      '<div style="display:grid;grid-template-columns:1fr;gap:8px;">' +
+        '<button class="option" style="margin:0;padding:10px;font-size:13px;" type="button" onclick="appFinishR2(\'compare\', false, \'Неточно: B. clausii не заселяют кишечник пожизненно, а работают временно и выводятся через 10–12 дней.\')">' +
+          '<strong>Вариант А:</strong> «Бактерии встраиваются в стенку кишечника и остаются там навсегда после одного курса»' +
+        '</button>' +
+        '<button class="option" style="margin:0;padding:10px;font-size:13px;" type="button" onclick="appFinishR2(\'compare\', true, \'Верно! Честная научная позиция: споры защищены от кислоты желудка, работают на фоне антибиотиков и мягко выводятся через 10–12 дней.\')">' +
+          '<strong>Вариант Б:</strong> «Споры проходят желудок без потерь, помогают восстановить свою флору и выводятся через 10–12 дней»' +
+        '</button>' +
+      '</div>';
+  } else if (type === 'mission') {
+    box.innerHTML =
+      '<div style="font-weight:700;font-size:14px;margin-bottom:6px;">🎯 Миссия эксперта: возражение по качеству суспензии</div>' +
+      '<p class="muted" style="font-size:13px;margin-bottom:8px;">Фармацевт говорит: «Во флаконе плавают мелкие частицы, покупатель подумал, что препарат испорчен». Ваши действия?</p>' +
+      '<button class="option" style="margin:0 0 6px 0;padding:10px;font-size:13px;" type="button" onclick="appFinishR2(\'mission\', true, \'Миссия выполнена! Наличие видимых частиц (агрегатов спор Bacillus clausii) — норма по инструкции, флакон нужно встряхнуть перед приёмом.\')">Показать пункт инструкции: видимые частицы — норма для суспензии спор, перед приёмом флакон нужно встряхнуть</button>' +
+      '<button class="option" style="margin:0;padding:10px;font-size:13px;" type="button" onclick="appFinishR2(\'mission\', false, \'Ошибка: это не брак, а естественное свойство спор в очищенной воде.\')">Согласиться, что нарушены условия хранения в холодильнике</button>';
+  } else if (type === 'error') {
+    box.innerHTML =
+      '<div style="font-weight:700;font-size:14px;margin-bottom:6px;">🔍 Найди ошибку комплаенса в реплике на визите</div>' +
+      '<button class="phrase-btn" type="button" onclick="appFinishR2(\'error\', false, \'Эта фраза верна: хранение допускается при температуре до 30 °C.\')">1. «Энтерожермина не требует хранения в холодильнике»</button>' +
+      '<button class="phrase-btn" type="button" onclick="appFinishR2(\'error\', true, \'Ошибка найдена! Суспензия предназначена СТРОГО для приёма внутрь, парентеральное (инъекционное) введение категорически запрещено.\')">2. «При острой ситуации суспензию можно ввести внутримышечно»</button>' +
+      '<button class="phrase-btn" type="button" onclick="appFinishR2(\'error\', false, \'Эта фраза верна: в составе 4 полирезистентных штамма Bacillus clausii.\')">3. «В состав входят 4 штамма бактерий с разным профилем устойчивости»</button>';
+  } else if (type === 'algo') {
+    box.innerHTML =
+      '<div style="font-weight:700;font-size:14px;margin-bottom:6px;">🔢 Собери алгоритм визит-тренинга (1 → 2 → 3)</div>' +
+      '<button class="option" style="margin:0 0 6px 0;padding:10px;font-size:13px;" type="button" onclick="appFinishR2(\'algo\', true, \'Алгоритм верный! Сначала выявление потребности и акценты комплаенса, затем 3-минутный интерактив на планшете.\')">1. Выявить частые запросы у кассы → 2. Разобрать отличия от конкурентов и красные флаги → 3. Запустить 3-минутный кейс фармацевту</button>' +
+      '<button class="option" style="margin:0;padding:10px;font-size:13px;" type="button" onclick="appFinishR2(\'algo\', false, \'Нарушена логика визита: начинать сразу с экзамена без выявления потребности неэффективно.\')">1. Сразу открыть тест фармацевту → 2. Оставить буклет → 3. Завершить визит</button>';
+  } else if (type === 'comp') {
+    box.innerHTML =
+      '<div style="font-weight:700;font-size:14px;margin-bottom:6px;">📊 Экспертный разбор конкурентов на визите</div>' +
+      '<p class="muted" style="font-size:12px;margin-bottom:8px;">Выберите единственное <strong>полностью корректное</strong> утверждение по инструкции и составу:</p>' +
+      '<button class="option" style="margin:0 0 6px 0;padding:10px;font-size:12px;" type="button" onclick="appFinishR2(\'comp\', false, \'Неточно: Бак-Сет Форте зарегистрирован как БАД, а Энтерол содержит дрожжи Saccharomyces boulardii.\')">' +
+        '1. «Бак-Сет Форте и Энтерол — это споровые лекарственные препараты на основе Bacillus clausii»' +
+      '</button>' +
+      '<button class="option" style="margin:0 0 6px 0;padding:10px;font-size:12px;" type="button" onclick="appFinishR2(\'comp\', true, \'Верно! Классический Линекс содержит лактозу, Бак-Сет Форте является БАД, а Энтерол содержит дрожжи и противопоказан при центральном венозном катетере.\')">' +
+        '2. «В суспензии Энтерожермина нет лактозы (в отличие от классического Линекса), она является лекарством (в отличие от БАД Бак-Сет Форте) и содержит споры бактерий, а не дрожжи (в отличие от Энтерола)»' +
+      '</button>' +
+      '<button class="option" style="margin:0;padding:10px;font-size:12px;" type="button" onclick="appFinishR2(\'comp\', false, \'Ошибка: Энтерол содержит живые дрожжи Saccharomyces boulardii и противопоказан при центральном венозном катетере.\')">' +
+        '3. «Энтерол и Энтерожермина имеют идентичный состав и одинаковые противопоказания»' +
+      '</button>';
+
+  
+  
+}
+}
+function appFinishR2(type, isOk, msg) {
+  var fb = el('r2-fb');
+  fb.textContent = (isOk ? '✅ ' : '⚠️ ') + msg;
+  show('r2-fb');
+  if (isOk) {
+    if (!r2Passed[type]) {
+      r2Passed[type] = true;
+      if (typeof appAddXP === 'function') appAddXP(35, false);
+    }
+    var btn = el('r2-btn-' + type);
+    if (btn) { btn.style.borderColor = '#2e9e5b'; btn.style.background = '#e8f7ef'; }
+    var count = Object.keys(r2Passed).length;
+    el('r2-progress').textContent = 'Пройдено: ' + count + ' из 5';
+    if (count >= 5) show('r2-complete-btn');
+  }
+}
+
+function appCompleteRepStep2() {
+  if (repLevelsDone.indexOf(1) === -1) {
+    repLevelsDone.push(1);
+    if (typeof appAddXP === 'function') appAddXP(50, true);
+  }
+  appBackRepHome();
+}
 function appOpenRepLevel(chosenIdx) {
   var maxDone = repLevelsDone.length ? Math.max.apply(null, repLevelsDone) : -1;
   var nextIdx = (typeof chosenIdx === 'number') ? chosenIdx : Math.min(maxDone + 1, REP_LEVELS.length - 1);
@@ -863,9 +1748,8 @@ function appOpenRepLevel(chosenIdx) {
     show('rep-lvl-1');
     appRenderBlitz();
   } else if (nextIdx === 1) {
-    triageIdx = 0;
     show('rep-lvl-2');
-    appRenderTriage();
+    appInitR2();
   } else if (nextIdx === 2) {
     simStepIdx = 0;
     repTrust = 40;
