@@ -441,16 +441,18 @@
 <!-- ============ РЕЖИМ: ФАРМАЦЕВТ ============ -->
 <section id="mode-pharm">
   <div id="pharm-home" class="card">
-        <!-- МИНИ-АРКАДА: ЩИТ СПОРЫ -->
-    <div style="background:linear-gradient(135deg,#003e30 0%,#006b54 100%);border-radius:18px;padding:14px;color:#fff;margin-bottom:14px;text-align:center;">
+    <!-- МИНИ-АРКАДА: ЩИТ СПОРЫ -->
+    <div style="background:linear-gradient(135deg,#00382b 0%,#006b54 100%);border-radius:18px;padding:14px;color:#fff;margin-bottom:14px;text-align:center;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;">
-        <span style="background:rgba(255,255,255,0.18);padding:3px 9px;border-radius:10px;font-weight:700;">🎮 ИГРА • 20 СЕК</span>
-        <span id="arc-hud" style="font-weight:700;color:#ffd166;">Очки: 0 • Щит: 100%</span>
+        <span style="background:rgba(255,255,255,0.18);padding:3px 9px;border-radius:10px;font-weight:700;">🎮 МИССИЯ: ЗАСЕЛИТЬ ЖКТ</span>
+        <span id="arc-hud" style="font-weight:700;color:#ffd166;">Очки: 0 • 20с</span>
       </div>
-      <div style="font-weight:700;font-size:15px;margin-bottom:4px;">Аркада: Проведи спору через ЖКТ</div>
-      <p style="font-size:12px;color:rgba(255,255,255,0.85);margin-bottom:8px;">Води пальцем по полю: спора отбивает кислоту и антибиотики, собирай зелёные сферы баланса!</p>
-      <canvas id="spore-canvas" width="320" height="220" style="width:100%;max-width:340px;height:220px;background:#072921;border-radius:14px;display:block;margin:0 auto;touch-action:none;border:2px solid rgba(255,255,255,0.2);"></canvas>
-      <button class="btn" id="arc-start-btn" style="background:var(--accent);margin-top:10px;padding:10px;font-size:14px;" type="button" onclick="appStartArcade()">▶ Играть</button>
+      <div style="font-weight:700;font-size:15px;margin-bottom:4px;">Цель: заполни шкалу микрофлоры на 100%</div>
+      <div style="background:rgba(0,0,0,0.3);height:10px;border-radius:10px;overflow:hidden;margin:6px auto 8px;max-width:340px;border:1px solid rgba(255,255,255,0.2);">
+        <div id="arc-goal-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#f39200,#2ec4b6);transition:width 0.2s;"></div>
+      </div>
+      <canvas id="spore-canvas" width="320" height="230" style="width:100%;max-width:340px;height:230px;background:#05221b;border-radius:14px;display:block;margin:0 auto;touch-action:none;border:2px solid rgba(255,255,255,0.25);"></canvas>
+      <button class="btn" id="arc-start-btn" style="background:var(--accent);margin-top:10px;padding:10px;font-size:14px;" type="button" onclick="appStartArcade()">▶ Запустить спору в ЖКТ</button>
     </div>
 
         <!-- ИГРА 2: КАРТОЧНЫЙ БАТТЛ «ОТБЕЙ ВОЗРАЖЕНИЕ» -->
@@ -1517,21 +1519,23 @@ function appFinishEduCheck() {
   else if (typeof startTest === 'function') startTest();
 }
 
-var arcRunning = false, arcScore = 0, arcTime = 20, arcTimer = null, arcRaf = null;
-var sporeX = 160, arcItems = [], arcSparks = [];
+var arcRunning = false, arcScore = 0, arcGoal = 0, arcCombo = 0, arcTime = 20, arcTimer = null, arcRaf = null;
+var sporeX = 160, arcItems = [], arcParticles = [], arcTexts = [], arcShake = 0, arcShieldFlash = 0, arcBgOffset = 0;
 
 function appStartArcade() {
   var cvs = el('spore-canvas');
   if (!cvs) return;
   var ctx = cvs.getContext('2d');
-  arcRunning = true; arcScore = 0; arcTime = 20; arcItems = []; arcSparks = [];
+  arcRunning = true; arcScore = 0; arcGoal = 0; arcCombo = 0; arcTime = 20;
+  arcItems = []; arcParticles = []; arcTexts = []; arcShake = 0; arcShieldFlash = 0;
   sporeX = cvs.width / 2;
   hide('arc-start-btn');
-  el('arc-hud').textContent = 'Очки: 0 • Время: 20с';
+  el('arc-goal-bar').style.width = '0%';
+  el('arc-hud').textContent = 'Баланс: 0% • 20с';
 
   function moveSpore(clientX) {
     var rect = cvs.getBoundingClientRect();
-    sporeX = Math.max(24, Math.min(cvs.width - 24, ((clientX - rect.left) / rect.width) * cvs.width));
+    sporeX = Math.max(26, Math.min(cvs.width - 26, ((clientX - rect.left) / rect.width) * cvs.width));
   }
   cvs.onmousemove = function(e) { if (arcRunning) moveSpore(e.clientX); };
   cvs.ontouchmove = function(e) { if (arcRunning && e.touches[0]) { e.preventDefault(); moveSpore(e.touches[0].clientX); } };
@@ -1540,89 +1544,188 @@ function appStartArcade() {
   if (arcTimer) clearInterval(arcTimer);
   arcTimer = setInterval(function() {
     arcTime--;
-    el('arc-hud').textContent = 'Очки: ' + arcScore + ' • Время: ' + arcTime + 'с';
+    el('arc-hud').textContent = 'Баланс: ' + arcGoal + '% • ' + arcTime + 'с';
     if (arcTime <= 0) appStopArcade();
   }, 1000);
 
+  function spawnExplosion(x, y, color, count) {
+    for (var k = 0; k < count; k++) {
+      var ang = Math.random() * Math.PI * 2;
+      var spd = 1.5 + Math.random() * 3.5;
+      arcParticles.push({ x: x, y: y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 2.5 + Math.random() * 2.5, color: color, life: 18 });
+    }
+  }
+
   function loop() {
     if (!arcRunning) return;
+    ctx.save();
+    if (arcShake > 0) {
+      ctx.translate((Math.random() - 0.5) * arcShake, (Math.random() - 0.5) * arcShake);
+      arcShake--;
+    }
+
     ctx.clearRect(0, 0, cvs.width, cvs.height);
+    var inStomach = arcTime > 10;
 
-    // Зоны ЖКТ на фоне
-    ctx.fillStyle = arcTime > 10 ? 'rgba(243, 146, 0, 0.12)' : 'rgba(25, 166, 138, 0.14)';
+    // Движущиеся стенки ЖКТ (эффект скорости полёта)
+    arcBgOffset = (arcBgOffset + 2.5) % 40;
+    ctx.fillStyle = inStomach ? '#1f1209' : '#06261e';
     ctx.fillRect(0, 0, cvs.width, cvs.height);
-    ctx.fillStyle = 'rgba(255,255,255,0.45)';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.fillText(arcTime > 10 ? 'ЗОНА 1: КИСЛОТА ЖЕЛУДКА (ЩИТ АКТИВЕН)' : 'ЗОНА 2: КИШЕЧНИК (БАЛАНС ФЛОРЫ)', 12, 18);
 
-    // Генерация объектов
-    if (Math.random() < 0.09) {
-      var isGood = Math.random() < 0.55;
+    ctx.strokeStyle = inStomach ? 'rgba(243, 146, 0, 0.18)' : 'rgba(46, 196, 182, 0.18)';
+    ctx.lineWidth = 2;
+    for (var y = arcBgOffset - 40; y < cvs.height; y += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.quadraticCurveTo(18, y + 20, 0, y + 40);
+      ctx.moveTo(cvs.width, y);
+      ctx.quadraticCurveTo(cvs.width - 18, y + 20, cvs.width, y + 40);
+      ctx.stroke();
+    }
+
+    // Плашка текущей зоны
+    ctx.fillStyle = inStomach ? 'rgba(243, 146, 0, 0.25)' : 'rgba(46, 196, 182, 0.25)';
+    ctx.fillRect(10, 8, cvs.width - 20, 22);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(inStomach ? '🔥 ЖЕЛУДОК: ЩИТ СПОРЫ ОТБИВАЕТ КИСЛОТУ!' : '🌱 КИШЕЧНИК: СОБИРАЙ СФЕРЫ МИКРОФЛОРЫ!', cvs.width / 2, 22);
+
+    // Спавн объектов
+    if (Math.random() < 0.11) {
+      var isGood = inStomach ? (Math.random() < 0.45) : (Math.random() < 0.72);
       arcItems.push({
-        x: 20 + Math.random() * (cvs.width - 40),
+        x: 26 + Math.random() * (cvs.width - 52),
         y: -15,
-        vy: 2.4 + Math.random() * 1.8,
+        vy: 2.8 + Math.random() * 1.8,
         good: isGood,
-        label: isGood ? '+10' : (Math.random() < 0.5 ? 'pH!' : 'АБ!')
+        label: isGood ? '🍀' : (Math.random() < 0.5 ? 'pH' : 'АБ')
       });
     }
 
-    // Отрисовка падающих частиц
+    var py = cvs.height - 34;
+
+    // Объекты
     for (var i = arcItems.length - 1; i >= 0; i--) {
       var it = arcItems[i];
       it.y += it.vy;
+
       ctx.beginPath();
-      ctx.arc(it.x, it.y, 12, 0, Math.PI * 2);
-      ctx.fillStyle = it.good ? '#2ec4b6' : '#ff6b6b';
+      ctx.arc(it.x, it.y, 13, 0, Math.PI * 2);
+      ctx.fillStyle = it.good ? '#2ec4b6' : '#ef4444';
+      ctx.shadowColor = it.good ? '#2ec4b6' : '#ef4444';
+      ctx.shadowBlur = 10;
       ctx.fill();
+      ctx.shadowBlur = 0;
+
       ctx.fillStyle = '#fff';
-      ctx.font = 'bold 9px sans-serif';
-      ctx.textAlign = 'center';
+      ctx.font = 'bold 10px sans-serif';
       ctx.fillText(it.label, it.x, it.y + 3);
 
       // Столкновение со спорой
-      if (Math.abs(it.x - sporeX) < 28 && Math.abs(it.y - (cvs.height - 32)) < 24) {
+      if (Math.abs(it.x - sporeX) < 30 && Math.abs(it.y - py) < 26) {
         if (it.good) {
-          arcScore += 10;
-          arcSparks.push({ x: it.x, y: it.y, t: 12, txt: '+10 Баланс!' });
+          arcCombo++;
+          var add = 10;
+          arcGoal = Math.min(100, arcGoal + add);
+          arcScore += add * Math.min(3, arcCombo);
+          spawnExplosion(it.x, it.y, '#2ec4b6', 12);
+          arcTexts.push({ x: it.x, y: it.y - 10, t: 22, color: '#52b788', txt: '+' + add + '% Флора!' + (arcCombo > 1 ? ' x' + arcCombo : '') });
         } else {
-          arcScore += 5; // Спора отбивает кислоту/антибиотик щитом!
-          arcSparks.push({ x: it.x, y: it.y, t: 12, txt: '🛡️ Щит отбил!' });
+          arcCombo = 0
+          arcScore += 15;
+          arcShake = 6;
+          arcShieldFlash = 10;
+          spawnExplosion(it.x, it.y, '#ffd166', 14);
+          arcTexts.push({ x: it.x, y: it.y - 10, t: 22, color: '#ffd166', txt: '🛡️ Щит отбил!' });
         }
-        el('arc-hud').textContent = 'Очки: ' + arcScore + ' • Время: ' + arcTime + 'с';
+        el('arc-goal-bar').style.width = arcGoal + '%';
+        el('arc-hud').textContent = 'Баланс: ' + arcGoal + '% • ' + arcTime + 'с';
         arcItems.splice(i, 1);
+
+        if (arcGoal >= 100) {
+          ctx.restore();
+          appStopArcade(true);
+          return;
+        }
       } else if (it.y > cvs.height + 20) {
+        if (it.good) arcCombo = 0;
         arcItems.splice(i, 1);
       }
     }
 
-    // Искры от щита
-    for (var s = arcSparks.length - 1; s >= 0; s--) {
-      var sp = arcSparks[s];
-      sp.y -= 1; sp.t--;
-      ctx.fillStyle = '#ffd166';
-      ctx.font = 'bold 11px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(sp.txt, sp.x, sp.y);
-      if (sp.t <= 0) arcSparks.splice(s, 1);
+    // Искры и взрывы частиц
+    for (var p = arcParticles.length - 1; p >= 0; p--) {
+      var pt = arcParticles[p];
+      pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+      ctx.globalAlpha = pt.life / 18;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fillStyle = pt.color;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      if (pt.life <= 0) arcParticles.splice(p, 1);
     }
 
-    // Спора игрока в золотой защитной оболочке
-    var py = cvs.height - 32;
-    ctx.beginPath();
-    ctx.arc(sporeX, py, 20, 0, Math.PI * 2);
-    ctx.strokeStyle = '#ffd166';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(sporeX, py, 12, 7, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#52b788';
-    ctx.fill();
-    ctx.textAlign = 'left';
+    // Всплывающие надписи
+    for (var t = arcTexts.length - 1; t >= 0; t--) {
+      var tx = arcTexts[t];
+      tx.y -= 1.1; tx.t--;
+      ctx.fillStyle = tx.color;
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(tx.txt, tx.x, tx.y);
+      if (tx.t <= 0) arcTexts.splice(t, 1);
+    }
 
+    // Спора игрока + пульсирующий энергетический щит
+    var pulse = 22 + Math.sin(Date.now() / 120) * 2.5;
+    if (arcShieldFlash > 0) { pulse += 5; arcShieldFlash--; }
+
+    ctx.beginPath();
+    ctx.arc(sporeX, py, pulse, 0, Math.PI * 2);
+    ctx.strokeStyle = arcShieldFlash > 0 ? '#ffffff' : '#ffd166';
+    ctx.lineWidth = arcShieldFlash > 0 ? 4 : 2.5;
+    ctx.shadowColor = '#ffd166';
+    ctx.shadowBlur = 12;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Ядро споры (при 100% раскрывается)
+    ctx.beginPath();
+    ctx.ellipse(sporeX, py, 13, 7, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#2ec4b6';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(sporeX, py, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffd166';
+    ctx.fill();
+
+    ctx.restore();
     arcRaf = requestAnimationFrame(loop);
   }
   loop();
+}
+
+function appStopArcade(victory) {
+  arcRunning = false;
+  if (arcTimer) { clearInterval(arcTimer); arcTimer = null; }
+  if (arcRaf) cancelAnimationFrame(arcRaf);
+  var cvs = el('spore-canvas');
+  var ctx = cvs.getContext('2d');
+  ctx.fillStyle = 'rgba(4, 28, 22, 0.9)';
+  ctx.fillRect(0, 0, cvs.width, cvs.height);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffd166';
+  ctx.font = 'bold 16px sans-serif';
+  ctx.fillText(victory ? '🏆 МИКРОФЛОРА ВОССТАНОВЛЕНА НА 100%!' : '⏱️ ВРЕМЯ ВЫШЛО! БАЛАНС: ' + arcGoal + '%', cvs.width / 2, 95);
+  ctx.fillStyle = '#fff';
+  ctx.font = '12px sans-serif';
+  ctx.fillText('Спора прошла желудок без потерь • Очки: ' + arcScore, cvs.width / 2, 122);
+  ctx.textAlign = 'left';
+  if (typeof appAddXP === 'function') appAddXP(victory ? 100 : Math.max(20, arcGoal), victory);
+  var btn = el('arc-start-btn');
+  btn.textContent = victory ? '↻ Повторить миссию (+XP)' : '↻ Попробовать набрать 100%';
+  show('arc-start-btn');
 }
 
 function appStopArcade() {
